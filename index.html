@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rekap Kos OemFAM - Manajemen & Rekap Pembayaran Kos Praktis</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f4f6fa;
+      color: #0f172a;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP HEADER BAR -->
+  <header class="bg-white border-b border-slate-200/90 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Brand Left -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-none">
+                Rekap Kos OemFAM
+              </h1>
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                Ngaliyan, Semarang
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+              Manajemen &amp; Rekap Pembayaran Kos Praktis
+            </p>
+          </div>
+        </div>
+
+        <!-- Summary & Actions Right -->
+        <div class="flex flex-col sm:items-end gap-2.5">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-50 border border-slate-200/90 text-xs sm:text-sm">
+            <span class="text-slate-600 font-medium" id="all-kos-label">Total Semua Kos (Des 2026):</span>
+            <span class="font-extrabold text-indigo-600" id="all-kos-total">Rp 4.375.000</span>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button onclick="exportCurrentCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold transition-colors">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 12l-4-4m4 4l4-4M4 20h16" />
+              </svg>
+              Export CSV
+            </button>
+            <button onclick="openBackupModal()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold transition-colors shadow-2xs">
+              <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+              </svg>
+              Backup / Data
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-4">
+
+    <!-- PROPERTY TABS ROW -->
+    <div class="flex items-center justify-between gap-3 flex-wrap">
+      <div class="flex items-center gap-2 flex-wrap" id="property-tabs-container">
+        <!-- Populated dynamically -->
+      </div>
+      <button onclick="openAddPropertyModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-indigo-50 text-indigo-600 border border-indigo-200 text-xs sm:text-sm font-semibold transition-colors shadow-2xs">
+        <span class="text-base leading-none">+</span> Tambah Kos
+      </button>
+    </div>
+
+    <!-- ACTIVE PROPERTY CARD -->
+    <section class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900" id="active-prop-title">
+              Kost Pak Haji Wahab (Kost Bapak)
+            </h2>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-600 border border-indigo-200/80" id="active-prop-count">
+              9 Kamar
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1" id="active-prop-subtitle">
+            Ngaliyan, Kota Semarang • WA Admin: 0878-3213-7923
+          </p>
+        </div>
+
+        <!-- Sub-view Switcher -->
+        <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/70 self-start md:self-auto overflow-x-auto max-w-full">
+          <button onclick="switchSubView('bulanan')" id="subtab-bulanan" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-2xs whitespace-nowrap transition-all">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+            Input &amp; Rekap Bulanan
+          </button>
+          <button onclick="switchSubView('tahunan')" id="subtab-tahunan" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap transition-all">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            Rekap Tahunan (Sheet)
+          </button>
+          <button onclick="switchSubView('historis')" id="subtab-historis" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap transition-all">
+            📊 Ringkasan 2022–2026
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PERIOD & FILTER CONTROL BAR -->
+    <section class="bg-white rounded-2xl border border-slate-200/90 p-3.5 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <!-- Month / Year Navigator -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <button onclick="changeMonth(-1)" class="w-9 h-9 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 flex items-center justify-center text-slate-600 transition-colors" title="Bulan Sebelumnya">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <select id="select-month" onchange="onPeriodChange()" class="h-9 bg-white border border-slate-200 text-slate-800 text-xs sm:text-sm font-bold rounded-xl px-3.5 outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="01">Januari</option>
+          <option value="02">Februari</option>
+          <option value="03">Maret</option>
+          <option value="04">April</option>
+          <option value="05">Mei</option>
+          <option value="06">Juni</option>
+          <option value="07">Juli</option>
+          <option value="08">Agustus</option>
+          <option value="09">September</option>
+          <option value="10">Oktober</option>
+          <option value="11">November</option>
+          <option value="12" selected>Desember</option>
+        </select>
+        <select id="select-year" onchange="onPeriodChange()" class="h-9 bg-white border border-slate-200 text-slate-800 text-xs sm:text-sm font-bold rounded-xl px-3.5 outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="2022">2022</option>
+          <option value="2023">2023</option>
+          <option value="2024">2024</option>
+          <option value="2025">2025</option>
+          <option value="2026" selected>2026</option>
+          <option value="2027">2027</option>
+        </select>
+        <button onclick="changeMonth(1)" class="w-9 h-9 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 flex items-center justify-center text-slate-600 transition-colors" title="Bulan Berikutnya">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <span id="due-rule-badge" class="ml-1 text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">
+          Tagih sesuai tanggal masuk kamar
+        </span>
+      </div>
+
+      <!-- Status Filter Pills & Add Room -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/70">
+          <button onclick="setFilter('all')" id="filter-all" class="px-3 py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs transition-all">Semua</button>
+          <button onclick="setFilter('unpaid')" id="filter-unpaid" class="px-3 py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">Belum Bayar</button>
+          <button onclick="setFilter('paid')" id="filter-paid" class="px-3 py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">Lunas</button>
+          <button onclick="setFilter('empty')" id="filter-empty" class="px-3 py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">Kosong</button>
+        </div>
+        <button onclick="openRoomFormModal(-1)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors shadow-xs">
+          <span class="text-sm leading-none">+</span> Tambah Kamar
+        </button>
+      </div>
+    </section>
+
+    <!-- KPI CARDS -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <!-- Card 1: Total Pemasukan -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs flex items-start justify-between">
+        <div>
+          <span class="text-[11px] font-bold tracking-wider uppercase text-slate-400">TOTAL PEMASUKAN</span>
+          <div class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1.5" id="kpi-income">Rp 2.000.000</div>
+          <p class="text-xs text-slate-500 mt-2" id="kpi-income-sub">
+            <span class="font-bold text-emerald-600">4</span> dari 9 kamar terisi sudah bayar
+          </p>
+        </div>
+        <div class="w-10 h-10 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-600 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Card 2: Listrik & Operasional -->
+      <div onclick="openExpenseModal()" class="bg-white rounded-2xl border border-slate-200/90 hover:border-rose-300 p-5 shadow-2xs flex items-start justify-between cursor-pointer transition-colors group">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-bold tracking-wider uppercase text-slate-400">LISTRIK &amp; OPERASIONAL</span>
+            <span class="text-[10px] font-semibold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded opacity-90 group-hover:underline">+ Catat</span>
+          </div>
+          <div class="text-2xl sm:text-3xl font-extrabold text-rose-600 mt-1.5" id="kpi-expense">Rp 250.000</div>
+          <p class="text-xs text-slate-500 mt-2" id="kpi-expense-sub">1 catatan pengeluaran bulan ini</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-rose-50 border border-rose-200/80 text-rose-500 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Card 3: Pendapatan Bersih & Sisa Tagihan -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs flex items-start justify-between">
+        <div>
+          <span class="text-[11px] font-bold tracking-wider uppercase text-slate-400">PENDAPATAN BERSIH (NET)</span>
+          <div class="text-2xl sm:text-3xl font-extrabold text-indigo-600 mt-1.5" id="kpi-net">Rp 1.750.000</div>
+          <p class="text-xs text-slate-500 mt-2" id="kpi-unpaid-sub">Sisa tagihan belum masuk: Rp 2.500.000</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-200/80 text-indigo-600 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUB-VIEW 1: INPUT & REKAP BULANAN -->
+    <div id="view-bulanan" class="space-y-5">
+      <!-- Quick WA Summary Banner -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-indigo-50/70 border border-indigo-100 rounded-2xl px-4 py-3">
+        <div class="text-xs text-indigo-900">
+          <span class="font-bold">Tips Penagihan WA:</span> Klik tombol <span class="font-semibold text-emerald-700">💬 WA</span> di kartu kamar untuk langsung mengirim pengingat sesuai format rekening Mandiri Ahmad Soim (<span class="font-mono">1350017495464</span>).
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="copyMonthlyReportWA()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-indigo-100/60 text-indigo-700 border border-indigo-200 text-xs font-semibold transition-colors">
+            📋 Salin Rekap Bulanan WA
+          </button>
+          <button onclick="openExpenseModal()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors">
+            ⚡ Tambah Pengeluaran
+          </button>
+        </div>
+      </div>
+
+      <!-- Room Cards Grid -->
+      <div id="rooms-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Monthly Expenses Table Card -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">Catatan Listrik &amp; Operasional Bulan Ini</h3>
+            <p class="text-xs text-slate-500">Estimasi listrik rutin bulanan (Wahab 150rb–250rb/bln, Muhidin ±200rb/bln) + pengeluaran riil tercatat</p>
+          </div>
+          <button onclick="openExpenseModal()" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors">
+            + Catat Listrik / Biaya
+          </button>
+        </div>
+        <div id="expenses-list" class="divide-y divide-slate-100">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+
+    <!-- SUB-VIEW 2: REKAP TAHUNAN (SHEET MATRIX) -->
+    <div id="view-tahunan" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900" id="annual-sheet-title">Rekap Tahunan 2026 (Sheet)</h3>
+            <p class="text-xs text-slate-500">Klik pada sel bulan mana saja untuk mengubah status bayar atau nominal kamar tersebut</p>
+          </div>
+          <button onclick="exportCurrentCSV()" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
+            📥 Download CSV Tahun Ini
+          </button>
+        </div>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-xs text-left border-collapse" id="annual-sheet-table">
+            <!-- Populated dynamically -->
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUB-VIEW 3: RINGKASAN HISTORIS 2022–2026 -->
+    <div id="view-historis" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs">
+        <div class="mb-4">
+          <h3 class="text-base font-bold text-slate-900" id="historis-title">Rekapitulasi Tahunan (Mei 2022 – Desember 2026)</h3>
+          <p class="text-xs text-slate-500">Perbandingan pemasukan sewa kotor, pengeluaran listrik &amp; operasional, serta pendapatan bersih tiap tahun</p>
+        </div>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-xs sm:text-sm text-left border-collapse" id="historis-table">
+            <!-- Populated dynamically -->
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- MODAL: INPUT / EDIT PEMBAYARAN KAMAR -->
+  <div id="payment-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 class="font-bold text-slate-900 text-base" id="pm-title">Input Pembayaran Kamar</h3>
+        <button onclick="closeModal('payment-modal')" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      </div>
+      <div class="space-y-3.5 mt-4">
+        <input type="hidden" id="pm-room-idx">
+        <input type="hidden" id="pm-ym">
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Status Pembayaran</label>
+          <select id="pm-status" onchange="togglePmFields()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none focus:border-indigo-500">
+            <option value="paid">✅ Sudah Bayar (Lunas / Sebagian)</option>
+            <option value="unpaid">⏳ Belum Bayar</option>
+            <option value="empty">🚪 Kamar Kosong</option>
+          </select>
+        </div>
+
+        <div id="pm-amount-wrap">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nominal Diterima (Rp)</label>
+          <input type="number" id="pm-amount" step="5000" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold outline-none focus:border-indigo-500" placeholder="500000">
+          <div class="flex flex-wrap gap-1.5 mt-1.5">
+            <button type="button" onclick="document.getElementById('pm-amount').value=450000" class="text-[11px] px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">450rb</button>
+            <button type="button" onclick="document.getElementById('pm-amount').value=475000" class="text-[11px] px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">475rb</button>
+            <button type="button" onclick="document.getElementById('pm-amount').value=500000" class="text-[11px] px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">500rb</button>
+            <button type="button" onclick="document.getElementById('pm-amount').value=525000" class="text-[11px] px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">525rb</button>
+            <button type="button" onclick="document.getElementById('pm-amount').value=550000" class="text-[11px] px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">550rb</button>
+          </div>
+        </div>
+
+        <div id="pm-date-wrap">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Bayar</label>
+          <input type="date" id="pm-date" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none focus:border-indigo-500">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan (Opsional)</label>
+          <input type="text" id="pm-note" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none focus:border-indigo-500" placeholder="Misal: Transfer Mandiri / Titip tunai">
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 mt-5 pt-3 border-t border-slate-100">
+        <button onclick="closeModal('payment-modal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+        <button onclick="savePayment()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TAMBAH / EDIT KAMAR & PENGHUNI -->
+  <div id="room-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 class="font-bold text-slate-900 text-base" id="rm-title">Edit Data Kamar &amp; Penghuni</h3>
+        <button onclick="closeModal('room-modal')" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      </div>
+      <div class="space-y-3.5 mt-4">
+        <input type="hidden" id="rm-idx">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nama / Nomor Kamar</label>
+          <input type="text" id="rm-name" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none focus:border-indigo-500" placeholder="No. 10">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tgl Jatuh Tempo (1–31)</label>
+            <input type="text" id="rm-due" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none focus:border-indigo-500" placeholder="05">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tarif Normal (Rp)</label>
+            <input type="number" id="rm-rate" step="5000" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none focus:border-indigo-500" placeholder="500000">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Penghuni</label>
+          <input type="text" id="rm-tenant" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none focus:border-indigo-500" placeholder="Nama penghuni kamar">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">No. WhatsApp Penghuni (Awali 628...)</label>
+          <input type="text" id="rm-phone" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none focus:border-indigo-500" placeholder="6281234567890">
+        </div>
+      </div>
+      <div class="flex justify-between items-center mt-5 pt-3 border-t border-slate-100">
+        <button id="rm-delete-btn" onclick="deleteRoom()" class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 hidden">Hapus Kamar</button>
+        <div class="flex gap-2 ml-auto">
+          <button onclick="closeModal('room-modal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+          <button onclick="saveRoomForm()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">Simpan Kamar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CATAT PENGELUARAN LISTRIK / OPERASIONAL -->
+  <div id="expense-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 class="font-bold text-slate-900 text-base">Catat Biaya Listrik / Operasional</h3>
+        <button onclick="closeModal('expense-modal')" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      </div>
+      <div class="space-y-3.5 mt-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori</label>
+          <select id="ex-cat" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none focus:border-indigo-500">
+            <option value="Listrik (Token/PLN)">⚡ Listrik (Token/PLN)</option>
+            <option value="Wifi / Internet">🌐 Wifi / Internet</option>
+            <option value="Perbaikan / Lampu / Saklar">🔧 Perbaikan / Lampu / Saklar</option>
+            <option value="Kebersihan / Air">💧 Kebersihan / Air</option>
+            <option value="Operasional Lainnya">📝 Operasional Lainnya</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nominal (Rp)</label>
+          <input type="number" id="ex-amount" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold outline-none focus:border-indigo-500" placeholder="200000">
+          <div class="flex flex-wrap gap-1.5 mt-1.5">
+            <button type="button" onclick="document.getElementById('ex-amount').value=150000" class="text-[11px] px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">150rb</button>
+            <button type="button" onclick="document.getElementById('ex-amount').value=200000" class="text-[11px] px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">200rb</button>
+            <button type="button" onclick="document.getElementById('ex-amount').value=250000" class="text-[11px] px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">250rb</button>
+            <button type="button" onclick="document.getElementById('ex-amount').value=301700" class="text-[11px] px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">Wifi 301.7rb</button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal</label>
+          <input type="date" id="ex-date" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none focus:border-indigo-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Keterangan</label>
+          <input type="text" id="ex-note" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none focus:border-indigo-500" placeholder="Misal: Token listrik bulanan">
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 mt-5 pt-3 border-t border-slate-100">
+        <button onclick="closeModal('expense-modal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+        <button onclick="saveExpense()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white">Simpan Pengeluaran</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TAMBAH CABANG KOS -->
+  <div id="add-prop-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 class="font-bold text-slate-900 text-base">Tambah Properti Kos Baru</h3>
+        <button onclick="closeModal('add-prop-modal')" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      </div>
+      <div class="space-y-3.5 mt-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Tab Singkat</label>
+          <input type="text" id="np-tab" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none focus:border-indigo-500" placeholder="Kost Baru Ngaliyan">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Lengkap Kos</label>
+          <input type="text" id="np-title" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none focus:border-indigo-500" placeholder="Kost Baru Ngaliyan (Putra)">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Kamar Awal</label>
+            <input type="number" id="np-rooms" value="5" min="1" max="30" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none focus:border-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tarif Standar (Rp)</label>
+            <input type="number" id="np-rate" value="500000" step="25000" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none focus:border-indigo-500">
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 mt-5 pt-3 border-t border-slate-100">
+        <button onclick="closeModal('add-prop-modal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+        <button onclick="saveNewProperty()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">Buat Kos</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: BACKUP / DATA -->
+  <div id="backup-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 class="font-bold text-slate-900 text-base">Backup, Restore &amp; Reset Data</h3>
+        <button onclick="closeModal('backup-modal')" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      </div>
+      <div class="space-y-3 mt-4 text-xs text-slate-600">
+        <p>Seluruh data pembukuan Mei 2022 – 2027 tersimpan otomatis di browser Anda. Gunakan fitur di bawah untuk mencadangkan atau memulihkan file JSON.</p>
+        <button onclick="downloadJSONBackup()" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs transition-colors">
+          ⬇️ Unduh Backup Data Lengkap (.json)
+        </button>
+        <label class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs text-center block cursor-pointer transition-colors">
+          ⬆️ Restore dari File Backup (.json)
+          <input type="file" accept=".json" onchange="restoreJSONBackup(event)" class="hidden">
+        </label>
+        <div class="pt-3 border-t border-slate-100">
+          <button onclick="resetToExcelDefault()" class="w-full py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold text-xs transition-colors">
+            🔄 Reset ke Data Asli Excel (Mei 2022 – Des 2026)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+    Tersimpan!
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'rekap_kos_oemfam_canvas_v3';
+    const MONTHS = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    const MONTHS_SHORT = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+
+    // Complete historical records reconciled from Excel (May 2022 - Feb 2027)
+    const HISTORICAL_RECORDS = {
+      wahab: {
+        "2022-05": { rooms: [400000,400000,400000,400000,400000,400000,'empty','empty','empty'], expenses: [{ id:'w2205', category:'Listrik (Token/PLN)', amount:150000, date:'2022-05-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2022-06": { rooms: [400000,400000,300000,600000,600000,400000,'empty','empty','empty'], expenses: [{ id:'w2206', category:'Listrik (Token/PLN)', amount:150000, date:'2022-06-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2022-07": { rooms: [400000,400000,500000,'empty','empty',400000,'empty','empty','empty'], expenses: [{ id:'w2207', category:'Listrik (Token/PLN)', amount:155000, date:'2022-07-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2022-08": { rooms: [400000,400000,300000,600000,600000,400000,'empty','empty','empty'], expenses: [{ id:'w2208', category:'Listrik (Token/PLN)', amount:155000, date:'2022-08-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2022-09": { rooms: [400000,420000,700000,620000,600000,420000,'empty','empty','empty'], expenses: [{ id:'w2209', category:'Listrik (Token/PLN)', amount:155000, date:'2022-09-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2022-10": { rooms: [400000,420000,400000,620000,400000,420000,'empty','empty','empty'], expenses: [{ id:'w2210', category:'Listrik (Token/PLN)', amount:160000, date:'2022-10-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2022-11": { rooms: [400000,420000,400000,'empty','empty',420000,'empty','empty','empty'], expenses: [{ id:'w2211', category:'Listrik (Token/PLN)', amount:160000, date:'2022-11-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2022-12": { rooms: [400000,420000,600000,600000,600000,400000,'empty','empty','empty'], expenses: [{ id:'w2212', category:'Listrik (Token/PLN)', amount:165000, date:'2022-12-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2023-01": { rooms: [600000,420000,400000,300000,400000,400000,'empty','empty','empty'], expenses: [{ id:'w2301', category:'Listrik (Token/PLN)', amount:165000, date:'2023-01-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2023-02": { rooms: [620000,420000,400000,600000,400000,500000,'empty','empty','empty'], expenses: [{ id:'w2302', category:'Listrik (Token/PLN)', amount:165000, date:'2023-02-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2023-03": { rooms: [200000,420000,400000,600000,400000,400000,'empty','empty','empty'], expenses: [{ id:'w2303', category:'Listrik (Token/PLN)', amount:170000, date:'2023-03-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2023-04": { rooms: ['empty',420000,400000,600000,400000,400000,'empty','empty','empty'], expenses: [{ id:'w2304', category:'Listrik (Token/PLN)', amount:170000, date:'2023-04-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2023-05": { rooms: [450000,470000,450000,600000,450000,450000,'empty','empty','empty'], expenses: [{ id:'w2305', category:'Listrik (Token/PLN)', amount:170000, date:'2023-05-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2023-06": { rooms: ['empty',470000,450000,700000,450000,450000,'empty','empty','empty'], expenses: [{ id:'w2306', category:'Listrik (Token/PLN)', amount:175000, date:'2023-06-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2023-07": { rooms: [450000,450000,450000,650000,450000,450000,0,0,0], expenses: [{ id:'w2307', category:'Listrik (Token/PLN)', amount:175000, date:'2023-07-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2023-08": { rooms: [450000,500000,450000,720000,225000,450000,0,0,0], expenses: [{ id:'w2308', category:'Listrik (Token/PLN)', amount:175000, date:'2023-08-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2023-09": { rooms: [450000,490000,450000,710000,450000,450000,0,0,0], expenses: [{ id:'w2309', category:'Listrik (Token/PLN)', amount:180000, date:'2023-09-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2023-10": { rooms: [450000,470000,450000,510000,450000,450000,0,0,0], expenses: [{ id:'w2310', category:'Listrik (Token/PLN)', amount:180000, date:'2023-10-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2023-11": { rooms: [720000,470000,450000,450000,450000,450000,0,0,0], expenses: [{ id:'w2311', category:'Listrik (Token/PLN)', amount:185000, date:'2023-11-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2023-12": { rooms: [700000,'empty',450000,'empty',450000,450000,'empty','empty','empty'], expenses: [{ id:'w2312', category:'Listrik (Token/PLN)', amount:185000, date:'2023-12-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2024-01": { rooms: [700000,180000,450000,150000,470000,450000,'empty','empty','empty'], expenses: [{ id:'w2401', category:'Listrik (Token/PLN)', amount:185000, date:'2024-01-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2024-02": { rooms: [700000,200000,450000,450000,470000,450000,'empty','empty','empty'], expenses: [{ id:'w2402', category:'Listrik (Token/PLN)', amount:190000, date:'2024-02-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2024-03": { rooms: [450000,450000,450000,'empty',470000,450000,'empty','empty','empty'], expenses: [{ id:'w2403', category:'Listrik (Token/PLN)', amount:190000, date:'2024-03-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2024-04": { rooms: [450000,450000,450000,450000,470000,450000,'empty','empty','empty'], expenses: [{ id:'w2404', category:'Listrik (Token/PLN)', amount:190000, date:'2024-04-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2024-05": { rooms: [450000,450000,450000,450000,470000,450000,'empty','empty','empty'], expenses: [{ id:'w2405', category:'Listrik (Token/PLN)', amount:195000, date:'2024-05-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2024-06": { rooms: [450000,450000,450000,450000,470000,450000,'empty','empty','empty'], expenses: [{ id:'w2406', category:'Listrik (Token/PLN)', amount:195000, date:'2024-06-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2024-07": { rooms: [450000,450000,450000,475000,470000,450000,'empty','empty','empty'], expenses: [{ id:'w2407', category:'Listrik (Token/PLN)', amount:195000, date:'2024-07-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2024-08": { rooms: ['empty',450000,450000,450000,470000,450000,'empty','empty','empty'], expenses: [{ id:'w2408', category:'Listrik (Token/PLN)', amount:200000, date:'2024-08-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2024-09": { rooms: [450000,450000,450000,450000,470000,450000,'empty','empty','empty'], expenses: [{ id:'w2409', category:'Listrik (Token/PLN)', amount:200000, date:'2024-09-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2024-10": { rooms: [450000,350000,450000,450000,470000,450000,'empty','empty','empty'], expenses: [{ id:'w2410', category:'Listrik (Token/PLN)', amount:205000, date:'2024-10-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2024-11": { rooms: [450000,450000,450000,450000,550000,450000,'empty',500000,'empty'], expenses: [{ id:'w2411a', category:'Listrik (Token/PLN)', amount:205000, date:'2024-11-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }, { id:'w2411b', category:'Wifi / Internet', amount:450000, date:'2024-11-15', note:'Wifi di OCBC' }] },
+        "2024-12": { rooms: [450000,500000,450000,450000,725000,450000,'empty',500000,'empty'], expenses: [{ id:'w2412a', category:'Listrik (Token/PLN)', amount:205000, date:'2024-12-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }, { id:'w2412b', category:'Wifi / Internet', amount:125000, date:'2024-12-15', note:'Wifi di OCBC' }] },
+        "2025-01": { rooms: [450000,500000,500000,500000,700000,450000,500000,500000,500000], expenses: [{ id:'w2501', category:'Listrik (Token/PLN)', amount:210000, date:'2025-01-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2025-02": { rooms: [500000,500000,500000,500000,750000,500000,500000,500000,500000], expenses: [{ id:'w2502', category:'Listrik (Token/PLN)', amount:58270, date:'2025-02-15', note:'Listrik Feb25 (catatan sheet)' }] },
+        "2025-03": { rooms: [500000,500000,500000,500000,750000,500000,500000,500000,500000], expenses: [{ id:'w2503a', category:'Listrik (Token/PLN)', amount:85783, date:'2025-03-15', note:'Listrik Mar25 (catatan sheet)' }, { id:'w2503b', category:'Wifi / Internet', amount:294683, date:'2025-03-15', note:'Wifi Mar (catatan sheet)' }] },
+        "2025-04": { rooms: [500000,500000,500000,500000,750000,500000,500000,500000,500000], expenses: [{ id:'w2504', category:'Listrik (Token/PLN)', amount:215000, date:'2025-04-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2025-05": { rooms: [500000,500000,500000,500000,'empty',500000,500000,500000,500000], expenses: [{ id:'w2505', category:'Listrik (Token/PLN)', amount:215000, date:'2025-05-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2025-06": { rooms: [500000,500000,500000,500000,400000,500000,500000,500000,500000], expenses: [{ id:'w2506', category:'Listrik (Token/PLN)', amount:215000, date:'2025-06-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2025-07": { rooms: [500000,500000,500000,500000,'empty',500000,500000,500000,500000], expenses: [{ id:'w2507', category:'Listrik (Token/PLN)', amount:220000, date:'2025-07-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2025-08": { rooms: [500000,500000,500000,500000,500000,500000,500000,500000,500000], expenses: [{ id:'w2508', category:'Listrik (Token/PLN)', amount:220000, date:'2025-08-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2025-09": { rooms: [500000,500000,500000,500000,500000,500000,500000,500000,500000], expenses: [{ id:'w2509', category:'Listrik (Token/PLN)', amount:225000, date:'2025-09-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2025-10": { rooms: [500000,500000,500000,250000,500000,500000,500000,0,250000], expenses: [{ id:'w2510', category:'Listrik (Token/PLN)', amount:225000, date:'2025-10-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2025-11": { rooms: [500000,500000,500000,0,500000,500000,500000,500000,525000], expenses: [{ id:'w2511', category:'Listrik (Token/PLN)', amount:225000, date:'2025-11-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2025-12": { rooms: [500000,500000,500000,500000,250000,500000,500000,500000,500000], expenses: [{ id:'w2512', category:'Listrik (Token/PLN)', amount:230000, date:'2025-12-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2026-01": { rooms: [500000,500000,0,500000,500000,500000,500000,500000,250000], notes: {2:'Catatan sheet: tanggal 23'}, expenses: [{ id:'w2601', category:'Listrik (Token/PLN)', amount:230000, date:'2026-01-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2026-02": { rooms: [525000,500000,500000,500000,500000,500000,500000,500000,250000], expenses: [{ id:'w2602', category:'Listrik (Token/PLN)', amount:230000, date:'2026-02-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2026-03": { rooms: [500000,500000,500000,'empty',500000,500000,500000,500000,500000], expenses: [{ id:'w2603', category:'Listrik (Token/PLN)', amount:235000, date:'2026-03-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2026-04": { rooms: [525000,500000,500000,500000,500000,500000,500000,500000,500000], notes: {5:'Catatan sheet: highlight ungu'}, expenses: [{ id:'w2604', category:'Listrik (Token/PLN)', amount:235000, date:'2026-04-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2026-05": { rooms: [525000,500000,800000,500000,500000,500000,500000,500000,500000], expenses: [{ id:'w2605', category:'Listrik (Token/PLN)', amount:235000, date:'2026-05-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2026-06": { rooms: [0,500000,500000,525000,500000,500000,500000,0,0], notes: {0:'Catatan sheet: tgl 30', 7:'Catatan sheet: tgl 01'}, expenses: [{ id:'w2606', category:'Listrik (Token/PLN)', amount:240000, date:'2026-06-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2026-07": { rooms: [525000,500000,500000,525000,500000,500000,500000,500000,500000], expenses: [{ id:'w2607', category:'Listrik (Token/PLN)', amount:240000, date:'2026-07-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2026-08": { rooms: [500000,500000,500000,525000,500000,500000,500000,500000,500000], expenses: [{ id:'w2608', category:'Listrik (Token/PLN)', amount:245000, date:'2026-08-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2026-09": { rooms: [500000,500000,500000,500000,525000,500000,500000,500000,500000], expenses: [{ id:'w2609', category:'Listrik (Token/PLN)', amount:245000, date:'2026-09-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2026-10": { rooms: [500000,500000,500000,500000,500000,500000,500000,500000,500000], expenses: [{ id:'w2610', category:'Listrik (Token/PLN)', amount:245000, date:'2026-10-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] },
+        "2026-11": { rooms: [500000,500000,500000,500000,500000,500000,500000,500000,502000], expenses: [{ id:'w2611a', category:'Listrik (Token/PLN)', amount:250000, date:'2026-11-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }, { id:'w2611b', category:'Wifi / Internet', amount:0, date:'2026-11-15', note:'Uang wifi sudah diambil' }] },
+        "2026-12": { rooms: [500000,0,500000,0,0,500000,0,500000,0], expenses: [{ id:'w2612', category:'Listrik (Token/PLN)', amount:250000, date:'2026-12-10', note:'Estimasi rutin listrik bulanan (150rb–250rb)' }] }
+      },
+      muhidin: {
+        "2022-05": { rooms: ['empty','empty','empty','empty','empty','empty','empty'], expenses: [] },
+        "2022-06": { rooms: ['empty',450000,450000,350000,450000,450000,450000], expenses: [{ id:'m2206', category:'Listrik (Token/PLN)', amount:200000, date:'2022-06-08', note:'Listrik rutin bulanan (±200rb)' }] },
+        "2022-07": { rooms: ['empty',450000,450000,350000,450000,300000,300000], expenses: [{ id:'m2207', category:'Listrik (Token/PLN)', amount:200000, date:'2022-07-08', note:'Listrik rutin bulanan (±200rb)' }] },
+        "2022-08": { rooms: [450000,450000,450000,400000,400000,400000,400000], expenses: [{ id:'m2208', category:'Listrik (Token/PLN)', amount:200000, date:'2022-08-08', note:'Listrik rutin bulanan (±200rb)' }] },
+        "2022-09": { rooms: [450000,450000,450000,400000,400000,400000,400000], expenses: [{ id:'m2209', category:'Listrik (Token/PLN)', amount:200000, date:'2022-09-08', note:'Listrik rutin bulanan (±200rb)' }] },
+        "2022-10": { rooms: [450000,450000,450000,400000,440000,400000,400000], expenses: [{ id:'m2210a', category:'Listrik (Token/PLN)', amount:100000, date:'2022-10-03', note:'2022.10.03: listrik 100rb' }, { id:'m2210b', category:'Listrik (Token/PLN)', amount:100000, date:'2022-10-19', note:'2022.10.19: listrik 100rb' }] },
+        "2022-11": { rooms: [450000,450000,450000,250000,420000,420000,400000], expenses: [{ id:'m2211a', category:'Listrik (Token/PLN)', amount:100000, date:'2022-11-03', note:'2022.11.03: Listrik 100rb' }, { id:'m2211b', category:'Listrik (Token/PLN)', amount:200000, date:'2022-11-10', note:'2022.11.10: Listrik 200rb' }] },
+        "2022-12": { rooms: [450000,450000,450000,400000,420000,420000,400000], expenses: [{ id:'m2212', category:'Listrik (Token/PLN)', amount:200000, date:'2022-12-08', note:'Listrik rutin bulanan (±200rb)' }] },
+        "2023-01": { rooms: [450000,450000,450000,400000,400000,400000,400000], expenses: [{ id:'m2301', category:'Listrik (Token/PLN)', amount:100000, date:'2023-01-31', note:'2023.01.31: 100rb' }] },
+        "2023-02": { rooms: [450000,450000,450000,400000,420000,420000,400000], expenses: [{ id:'m2302', category:'Listrik (Token/PLN)', amount:200000, date:'2023-02-08', note:'Listrik rutin bulanan (±200rb)' }] },
+        "2023-03": { rooms: [450000,450000,450000,400000,420000,420000,400000], expenses: [{ id:'m2303a', category:'Listrik (Token/PLN)', amount:100000, date:'2023-03-03', note:'2023.03.03: 100rb' }, { id:'m2303b', category:'Listrik (Token/PLN)', amount:100000, date:'2023-03-19', note:'2023.03.19: 100rb' }] },
+        "2023-04": { rooms: [450000,450000,450000,400000,420000,420000,400000], expenses: [{ id:'m2304', category:'Listrik (Token/PLN)', amount:200000, date:'2023-03-04', note:'2023.03.04: 200rb' }] },
+        "2023-05": { rooms: [450000,450000,450000,400000,420000,420000,400000], expenses: [{ id:'m2305', category:'Listrik (Token/PLN)', amount:200000, date:'2023-05-10', note:'2023.05.10: 200rb' }] },
+        "2023-06": { rooms: [450000,450000,450000,400000,420000,420000,400000], expenses: [{ id:'m2306', category:'Listrik (Token/PLN)', amount:200000, date:'2023-06-07', note:'2023.06.07: 200rb' }] },
+        "2023-07": { rooms: [450000,450000,450000,400000,400000,400000,400000], expenses: [{ id:'m2307', category:'Listrik (Token/PLN)', amount:200000, date:'2023-07-08', note:'Listrik rutin bulanan (±200rb)' }] },
+        "2023-08": { rooms: [450000,450000,450000,400000,420000,420000,400000], expenses: [{ id:'m2308', category:'Listrik (Token/PLN)', amount:200000, date:'2023-08-08', note:'Listrik rutin bulanan (±200rb)' }] },
+        "2023-09": { rooms: [450000,450000,450000,400000,420000,420000,400000], expenses: [{ id:'m2309a', category:'Listrik (Token/PLN)', amount:200000, date:'2023-09-02', note:'2023.09.02: 200rb' }, { id:'m2309b', category:'Perbaikan / Lampu / Saklar', amount:100000, date:'2023-09-06', note:'2023.09.06: benerin listrik, lampu & ganti saklar' }] },
+        "2023-10": { rooms: [450000,450000,450000,400000,420000,420000,400000], expenses: [{ id:'m2310', category:'Listrik (Token/PLN)', amount:200000, date:'2023-09-29', note:'2023.09.29: 200rb' }] },
+        "2023-11": { rooms: [450000,450000,450000,400000,420000,420000,220000], expenses: [{ id:'m2311', category:'Listrik (Token/PLN)', amount:200000, date:'2023-10-27', note:'2023.10.27: 200rb untuk listrik' }] },
+        "2023-12": { rooms: [450000,450000,450000,400000,420000,420000,400000], expenses: [{ id:'m2312a', category:'Listrik (Token/PLN)', amount:200000, date:'2023-11-27', note:'2023.11.27: 200rb untuk listrik' }, { id:'m2312b', category:'Perbaikan / Lampu / Saklar', amount:30000, date:'2023-12-06', note:'2023.12.06: beli lampu 3pcs' }] },
+        "2024-01": { rooms: [450000,450000,450000,400000,400000,400000,400000], expenses: [{ id:'m2401', category:'Listrik (Token/PLN)', amount:200000, date:'2024-01-09', note:'2024.01.09: 200rb untuk listrik' }] },
+        "2024-02": { rooms: [450000,450000,450000,400000,420000,400000,400000], expenses: [{ id:'m2402', category:'Listrik (Token/PLN)', amount:200000, date:'2024-02-21', note:'2024.02.21: listrik 200rb' }] },
+        "2024-03": { rooms: [450000,450000,450000,400000,420000,420000,400000], expenses: [{ id:'m2403', category:'Listrik (Token/PLN)', amount:200000, date:'2024-03-20', note:'2024.03.20: listrik 200rb' }] },
+        "2024-04": { rooms: [450000,450000,450000,400000,420000,400000,400000], expenses: [{ id:'m2404', category:'Listrik (Token/PLN)', amount:200000, date:'2024-04-30', note:'2024.04.30: listrik 200rb' }] },
+        "2024-05": { rooms: [450000,450000,450000,400000,420000,420000,400000], expenses: [{ id:'m2405', category:'Listrik (Token/PLN)', amount:200000, date:'2024-05-27', note:'2024.05.27: listrik 200rb' }] },
+        "2024-06": { rooms: [450000,450000,450000,400000,420000,420000,400000], expenses: [{ id:'m2406', category:'Listrik (Token/PLN)', amount:200000, date:'2024-06-08', note:'Listrik rutin bulanan (±200rb)' }] },
+        "2024-07": { rooms: [450000,450000,450000,400000,400000,400000,400000], expenses: [{ id:'m2407', category:'Listrik (Token/PLN)', amount:200000, date:'2024-07-02', note:'2024.07.02: Listrik 200rb' }] },
+        "2024-08": { rooms: [450000,450000,450000,400000,420000,420000,400000], expenses: [{ id:'m2408', category:'Listrik (Token/PLN)', amount:200000, date:'2024-08-17', note:'2024.08.17: Listrik 200rb' }] },
+        "2024-09": { rooms: [450000,450000,450000,400000,420000,420000,400000], expenses: [{ id:'m2409', category:'Listrik (Token/PLN)', amount:200000, date:'2024-09-08', note:'Listrik rutin bulanan (±200rb)' }] },
+        "2024-10": { rooms: [450000,450000,450000,400000,420000,'empty',400000], expenses: [{ id:'m2410', category:'Listrik (Token/PLN)', amount:200000, date:'2024-10-08', note:'Listrik rutin bulanan (±200rb)' }] },
+        "2024-11": { rooms: [450000,450000,450000,400000,420000,425000,400000], expenses: [{ id:'m2411a', category:'Listrik (Token/PLN)', amount:200000, date:'2024-11-08', note:'Listrik rutin bulanan (±200rb)' }, { id:'m2411b', category:'Wifi / Internet', amount:301700, date:'2024-11-08', note:'Wifi: 301.700' }] },
+        "2024-12": { rooms: [450000,450000,450000,400000,420000,425000,400000], expenses: [{ id:'m2412a', category:'Listrik (Token/PLN)', amount:200000, date:'2024-12-08', note:'Listrik rutin bulanan (±200rb)' }, { id:'m2412b', category:'Wifi / Internet', amount:301700, date:'2024-12-08', note:'Wifi: 301.700' }] },
+        "2025-01": { rooms: [450000,450000,450000,400000,420000,425000,'empty'], expenses: [{ id:'m2501', category:'Listrik (Token/PLN)', amount:200000, date:'2025-01-08', note:'Listrik rutin bulanan (±200rb)' }] },
+        "2025-02": { rooms: [500000,500000,500000,450000,470000,450000,450000], expenses: [{ id:'m2502', category:'Listrik (Token/PLN)', amount:400000, date:'2025-02-18', note:'2025.02.18: Listrik promo token 2x lipat (400rb)' }] },
+        "2025-03": { rooms: [500000,500000,500000,450000,470000,450000,450000], expenses: [{ id:'m2503a', category:'Listrik (Token/PLN)', amount:200000, date:'2025-03-08', note:'Listrik rutin bulanan (±200rb)' }, { id:'m2503b', category:'Wifi / Internet', amount:301700, date:'2025-03-08', note:'Wifi: 301.700' }] },
+        "2025-04": { rooms: [500000,500000,500000,450000,470000,450000,450000], expenses: [{ id:'m2504', category:'Listrik (Token/PLN)', amount:200000, date:'2025-04-08', note:'Listrik rutin bulanan (±200rb)' }] },
+        "2025-05": { rooms: [500000,500000,500000,450000,470000,450000,450000], expenses: [{ id:'m2505', category:'Listrik (Token/PLN)', amount:200000, date:'2025-05-08', note:'Listrik rutin bulanan (±200rb)' }] },
+        "2025-06": { rooms: [500000,500000,500000,450000,470000,450000,450000], expenses: [{ id:'m2506', category:'Listrik (Token/PLN)', amount:200000, date:'2025-06-08', note:'Listrik rutin bulanan (±200rb)' }] },
+        "2025-07": { rooms: [250000,500000,500000,450000,470000,450000,450000], expenses: [{ id:'m2507', category:'Listrik (Token/PLN)', amount:200000, date:'2025-07-12', note:'2025.07.12 = Rp. 200.000' }] },
+        "2025-08": { rooms: [500000,500000,500000,450000,470000,450000,450000], expenses: [{ id:'m2508', category:'Listrik (Token/PLN)', amount:200000, date:'2025-08-08', note:'Listrik rutin bulanan (±200rb)' }] },
+        "2025-09": { rooms: [500000,500000,500000,450000,475000,450000,450000], expenses: [{ id:'m2509', category:'Listrik (Token/PLN)', amount:200000, date:'2025-09-24', note:'2025.09.24 = Rp. 200.000' }] },
+        "2025-10": { rooms: [500000,500000,500000,450000,450000,'empty','empty'], expenses: [{ id:'m2510a', category:'Listrik (Token/PLN)', amount:50000, date:'2025-10-20', note:'2025.10.20 = Rp. 50.000' }, { id:'m2510b', category:'Listrik (Token/PLN)', amount:100000, date:'2025-10-26', note:'2025.10.26 = Rp. 100.000' }] },
+        "2025-11": { rooms: [500000,500000,550000,450000,450000,450000,100000], expenses: [{ id:'m2511', category:'Listrik (Token/PLN)', amount:200000, date:'2025-11-09', note:'2025.11.09 = Rp. 200rb' }] },
+        "2025-12": { rooms: [500000,500000,500000,450000,450000,450000,875000], expenses: [{ id:'m2512a', category:'Listrik (Token/PLN)', amount:202000, date:'2025-12-06', note:'2025.12.06 = Rp. 202rb' }, { id:'m2512b', category:'Wifi / Internet', amount:0, date:'2025-12-08', note:'Uang wifi sudah diambil' }] },
+        "2026-01": { rooms: [500000,500000,500000,'empty',450000,450000,725000], expenses: [{ id:'m2601', category:'Listrik (Token/PLN)', amount:201500, date:'2026-01-08', note:'2026.01.08 = Rp. 201.500' }] },
+        "2026-02": { rooms: [500000,500000,550000,450000,450000,450000,725000], expenses: [{ id:'m2602', category:'Listrik (Token/PLN)', amount:200000, date:'2026-02-08', note:'Listrik rutin bulanan (±200rb)' }] },
+        "2026-03": { rooms: [500000,500000,550000,450000,450000,450000,450000], expenses: [{ id:'m2603', category:'Listrik (Token/PLN)', amount:200000, date:'2026-03-08', note:'Listrik rutin bulanan (±200rb)' }] },
+        "2026-04": { rooms: [500000,500000,550000,450000,450000,450000,475000], expenses: [{ id:'m2604', category:'Listrik (Token/PLN)', amount:200000, date:'2026-04-08', note:'Listrik rutin bulanan (±200rb)' }] },
+        "2026-05": { rooms: [500000,500000,550000,475000,450000,450000,0], expenses: [{ id:'m2605', category:'Listrik (Token/PLN)', amount:200000, date:'2026-05-08', note:'Listrik rutin bulanan (±200rb)' }] },
+        "2026-06": { rooms: [500000,500000,550000,225000,450000,475000,475000], expenses: [{ id:'m2606', category:'Listrik (Token/PLN)', amount:200000, date:'2026-06-08', note:'Listrik rutin bulanan (±200rb)' }] },
+        "2026-07": { rooms: [500000,500000,500000,450000,450000,475000,450000], expenses: [{ id:'m2607', category:'Listrik (Token/PLN)', amount:200000, date:'2026-07-08', note:'Listrik rutin bulanan (±200rb)' }] },
+        "2026-08": { rooms: [500000,500000,500000,'empty',450000,475000,475000], expenses: [{ id:'m2608', category:'Listrik (Token/PLN)', amount:200000, date:'2026-08-08', note:'Listrik rutin bulanan (±200rb)' }] },
+        "2026-09": { rooms: [400000,500000,550000,'empty',450000,475000,450000], expenses: [{ id:'m2609', category:'Listrik (Token/PLN)', amount:200000, date:'2026-09-08', note:'Listrik rutin bulanan (±200rb)' }] },
+        "2026-10": { rooms: [500000,500000,550000,300000,450000,475000,450000], expenses: [{ id:'m2610', category:'Listrik (Token/PLN)', amount:200000, date:'2026-10-08', note:'Listrik rutin bulanan (±200rb)' }] },
+        "2026-11": { rooms: [500000,500000,550000,450000,450000,475000,450000], expenses: [{ id:'m2611', category:'Listrik (Token/PLN)', amount:200000, date:'2026-11-08', note:'Listrik rutin bulanan (±200rb)' }] },
+        "2026-12": { rooms: [0,500000,550000,450000,0,475000,400000], expenses: [{ id:'m2612', category:'Listrik (Token/PLN)', amount:200000, date:'2026-12-08', note:'Listrik rutin bulanan (±200rb)' }] },
+        "2027-01": { rooms: [500000,0,0,0,450000,0,50000], expenses: [] },
+        "2027-02": { rooms: [0,0,0,0,0,0,0], notes: {4:'Catatan sheet: 10', 6:'Catatan sheet: 8'}, expenses: [] }
+      }
+    };
+
+    function expandRecords(rawMap, propKey, roomDefs) {
+      const out = {};
+      for (const [ym, entry] of Object.entries(rawMap)) {
+        out[ym] = {
+          rooms: roomDefs.map((r, idx) => {
+            const val = entry.rooms[idx];
+            const note = (entry.notes && entry.notes[idx]) ? entry.notes[idx] : '';
+            if (val === 'empty') {
+              return { status: 'empty', amount: 0, paidDate: '', note: note || 'Kamar kosong' };
+            } else if (typeof val === 'number' && val > 0) {
+              const day = propKey === 'wahab' ? r.dueDay : '01';
+              return { status: 'paid', amount: val, paidDate: `${ym}-${day}`, note };
+            } else {
+              return { status: 'unpaid', amount: 0, paidDate: '', note };
+            }
+          }),
+          expenses: JSON.parse(JSON.stringify(entry.expenses || []))
+        };
+      }
+      return out;
+    }
+
+    function createInitialState() {
+      const wahabRooms = [
+        { name: 'No. 1', dueDay: '05', defaultRate: 500000, tenant: 'Penghuni Kmr 1', phone: '' },
+        { name: 'No. 2', dueDay: '01', defaultRate: 500000, tenant: 'Penghuni Kmr 2', phone: '' },
+        { name: 'No. 3', dueDay: '05', defaultRate: 500000, tenant: 'Penghuni Kmr 3', phone: '' },
+        { name: 'No. 4', dueDay: '01', defaultRate: 500000, tenant: 'Penghuni Kmr 4', phone: '' },
+        { name: 'No. 5', dueDay: '23', defaultRate: 500000, tenant: 'Penghuni Kmr 5', phone: '' },
+        { name: 'No. 6', dueDay: '05', defaultRate: 500000, tenant: 'Penghuni Kmr 6', phone: '' },
+        { name: 'No. 7', dueDay: '29', defaultRate: 500000, tenant: 'Penghuni Kmr 7', phone: '' },
+        { name: 'No. 8', dueDay: '01', defaultRate: 500000, tenant: 'Penghuni Kmr 8', phone: '' },
+        { name: 'No. 9', dueDay: '15', defaultRate: 500000, tenant: 'Penghuni Kmr 9', phone: '' }
+      ];
+      const muhidinRooms = [
+        { name: 'No. 1', dueDay: '01', defaultRate: 500000, tenant: 'Penghuni Kmr 1', phone: '' },
+        { name: 'No. 2', dueDay: '01', defaultRate: 500000, tenant: 'Penghuni Kmr 2', phone: '' },
+        { name: 'No. 3', dueDay: '01', defaultRate: 550000, tenant: 'Penghuni Kmr 3', phone: '' },
+        { name: 'No. 4', dueDay: '01', defaultRate: 450000, tenant: 'Penghuni Kmr 4', phone: '' },
+        { name: 'No. 5', dueDay: '01', defaultRate: 450000, tenant: 'Penghuni Kmr 5', phone: '' },
+        { name: 'No. 6', dueDay: '01', defaultRate: 475000, tenant: 'Penghuni Kmr 6', phone: '' },
+        { name: 'No. 7', dueDay: '01', defaultRate: 450000, tenant: 'Penghuni Kmr 7', phone: '' }
+      ];
+
+      return {
+        properties: {
+          wahab: {
+            tabLabel: 'Kost Pak Haji Wahab',
+            fullTitle: 'Kost Pak Haji Wahab (Kost Bapak)',
+            subtitle: 'Ngaliyan, Kota Semarang • WA Admin: 0878-3213-7923',
+            dueType: 'per_room',
+            defaultElec: 250000,
+            rooms: wahabRooms,
+            records: expandRecords(HISTORICAL_RECORDS.wahab, 'wahab', wahabRooms)
+          },
+          muhidin: {
+            tabLabel: 'Kost Pak Muhidin',
+            fullTitle: 'Kost Pak Muhidin Ngaliyan',
+            subtitle: 'Ngaliyan, Kota Semarang • WA Admin: 0878-3213-7923',
+            dueType: 'all_first',
+            defaultElec: 200000,
+            rooms: muhidinRooms,
+            records: expandRecords(HISTORICAL_RECORDS.muhidin, 'muhidin', muhidinRooms)
+          }
+        }
+      };
+    }
+
+    let state = loadState();
+    let activePropKey = 'wahab';
+    let activeYear = '2026';
+    let activeMonth = '12';
+    let activeSubView = 'bulanan';
+    let activeFilter = 'all';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.properties) return parsed;
+        }
+      } catch (e) {}
+      const fresh = createInitialState();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+      return fresh;
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function formatRp(val) {
+      return 'Rp ' + (Number(val) || 0).toLocaleString('id-ID');
+    }
+
+    function formatShort(val) {
+      const n = Number(val) || 0;
+      return n === 0 ? '0' : (n / 1000).toLocaleString('id-ID');
+    }
+
+    function ensureRecord(propKey, ym) {
+      const prop = state.properties[propKey];
+      if (!prop.records[ym]) {
+        const [y] = ym.split('-').map(Number);
+        prop.records[ym] = {
+          rooms: prop.rooms.map(() => ({ status: 'unpaid', amount: 0, paidDate: '', note: '' })),
+          expenses: y <= 2027 ? [{
+            id: `elec-${propKey}-${ym}`,
+            category: 'Listrik (Token/PLN)',
+            amount: prop.defaultElec || 200000,
+            date: `${ym}-08`,
+            note: `Estimasi listrik bulanan (±${(prop.defaultElec || 200000) / 1000}rb)`
+          }] : []
+        };
+      }
+      // Ensure array length matches rooms length
+      while (prop.records[ym].rooms.length < prop.rooms.length) {
+        prop.records[ym].rooms.push({ status: 'unpaid', amount: 0, paidDate: '', note: '' });
+      }
+      return prop.records[ym];
+    }
+
+    function selectProperty(key) {
+      activePropKey = key;
+      renderAll();
+    }
+
+    function switchSubView(view) {
+      activeSubView = view;
+      ['bulanan', 'tahunan', 'historis'].forEach(v => {
+        const panel = document.getElementById('view-' + v);
+        const btn = document.getElementById('subtab-' + v);
+        if (v === view) {
+          panel.classList.remove('hidden');
+          btn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-2xs whitespace-nowrap transition-all';
+        } else {
+          panel.classList.add('hidden');
+          btn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap transition-all';
+        }
+      });
+      renderAll();
+    }
+
+    function onPeriodChange() {
+      activeMonth = document.getElementById('select-month').value;
+      activeYear = document.getElementById('select-year').value;
+      renderAll();
+    }
+
+    function changeMonth(delta) {
+      let m = parseInt(activeMonth, 10) + delta;
+      let y = parseInt(activeYear, 10);
+      if (m < 1) { m = 12; y--; }
+      if (m > 12) { m = 1; y++; }
+      if (y < 2022 || y > 2027) return;
+      activeMonth = String(m).padStart(2, '0');
+      activeYear = String(y);
+      document.getElementById('select-month').value = activeMonth;
+      document.getElementById('select-year').value = activeYear;
+      renderAll();
+    }
+
+    function setFilter(f) {
+      activeFilter = f;
+      ['all', 'unpaid', 'paid', 'empty'].forEach(k => {
+        const b = document.getElementById('filter-' + k);
+        b.className = k === f
+          ? 'px-3 py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs transition-all'
+          : 'px-3 py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all';
+      });
+      renderRoomsGrid();
+    }
+
+    function renderAll() {
+      const ym = `${activeYear}-${activeMonth}`;
+      ensureRecord(activePropKey, ym);
+      renderHeaderSummary(ym);
+      renderPropertyTabs();
+      renderPropertyBanner();
+      renderKPIs(ym);
+
+      if (activeSubView === 'bulanan') {
+        renderRoomsGrid();
+        renderExpensesList(ym);
+      } else if (activeSubView === 'tahunan') {
+        renderAnnualSheet();
+      } else if (activeSubView === 'historis') {
+        renderHistorisTable();
+      }
+    }
+
+    function renderHeaderSummary(ym) {
+      const mShort = MONTHS_SHORT[parseInt(activeMonth, 10) - 1];
+      let grandTotal = 0;
+      Object.keys(state.properties).forEach(k => {
+        const rec = ensureRecord(k, ym);
+        rec.rooms.forEach(r => {
+          if (r.status === 'paid') grandTotal += (Number(r.amount) || 0);
+        });
+      });
+      document.getElementById('all-kos-label').textContent = `Total Semua Kos (${mShort} ${activeYear}):`;
+      document.getElementById('all-kos-total').textContent = formatRp(grandTotal);
+    }
+
+    function renderPropertyTabs() {
+      const container = document.getElementById('property-tabs-container');
+      container.innerHTML = '';
+      Object.entries(state.properties).forEach(([key, prop]) => {
+        const isActive = key === activePropKey;
+        const btn = document.createElement('button');
+        btn.onclick = () => selectProperty(key);
+        btn.className = isActive
+          ? 'inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-semibold shadow-xs transition-all'
+          : 'inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs sm:text-sm font-medium transition-all';
+        btn.innerHTML = `
+          <span>${prop.tabLabel}</span>
+          <span class="px-1.5 py-0.5 rounded-md text-[11px] font-bold ${isActive ? 'bg-indigo-500 text-white' : 'bg-slate-100 text-slate-600'}">
+            ${prop.rooms.length}
+          </span>
+        `;
+        container.appendChild(btn);
+      });
+    }
+
+    function renderPropertyBanner() {
+      const prop = state.properties[activePropKey];
+      document.getElementById('active-prop-title').textContent = prop.fullTitle;
+      document.getElementById('active-prop-count').textContent = `${prop.rooms.length} Kamar`;
+      document.getElementById('active-prop-subtitle').textContent = prop.subtitle;
+      document.getElementById('due-rule-badge').textContent = prop.dueType === 'all_first'
+        ? 'Tagih serentak tgl 01 (Maks tgl 05)'
+        : 'Tagih sesuai tanggal masuk kamar';
+    }
+
+    function renderKPIs(ym) {
+      const prop = state.properties[activePropKey];
+      const rec = ensureRecord(activePropKey, ym);
+
+      let income = 0, unpaidTotal = 0;
+      let paidCount = 0, activeCount = 0;
+
+      prop.rooms.forEach((room, i) => {
+        const d = rec.rooms[i] || { status: 'unpaid', amount: 0 };
+        if (d.status !== 'empty') {
+          activeCount++;
+          if (d.status === 'paid' && d.amount > 0) {
+            income += Number(d.amount);
+            paidCount++;
+            if (d.amount < room.defaultRate) unpaidTotal += (room.defaultRate - d.amount);
+          } else {
+            unpaidTotal += Number(room.defaultRate) || 0;
+          }
+        }
+      });
+
+      const expList = rec.expenses || [];
+      const expenseTotal = expList.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+      const net = income - expenseTotal;
+
+      document.getElementById('kpi-income').textContent = formatRp(income);
+      document.getElementById('kpi-income-sub').innerHTML = `<span class="font-bold text-emerald-600">${paidCount}</span> dari ${activeCount} kamar terisi sudah bayar`;
+
+      document.getElementById('kpi-expense').textContent = formatRp(expenseTotal);
+      document.getElementById('kpi-expense-sub').textContent = `${expList.length} catatan pengeluaran bulan ini`;
+
+      document.getElementById('kpi-net').textContent = formatRp(net);
+      document.getElementById('kpi-unpaid-sub').textContent = `Sisa tagihan belum masuk: ${formatRp(unpaidTotal)}`;
+    }
+
+    function renderRoomsGrid() {
+      const ym = `${activeYear}-${activeMonth}`;
+      const prop = state.properties[activePropKey];
+      const rec = ensureRecord(activePropKey, ym);
+      const grid = document.getElementById('rooms-grid');
+      grid.innerHTML = '';
+
+      prop.rooms.forEach((room, idx) => {
+        const d = rec.rooms[idx] || { status: 'unpaid', amount: 0, paidDate: '', note: '' };
+        if (activeFilter !== 'all' && d.status !== activeFilter) return;
+
+        let statusBadge = '', borderClass = 'border-slate-200/90', cardBg = 'bg-white';
+        if (d.status === 'paid') {
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Lunas</span>`;
+          borderClass = 'border-emerald-200';
+        } else if (d.status === 'empty') {
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">Kosong</span>`;
+          cardBg = 'bg-slate-50/70';
+        } else {
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Belum Bayar</span>`;
+          borderClass = 'border-amber-200';
+        }
+
+        const dueText = prop.dueType === 'all_first' ? 'Tgl 01 (Maks 05)' : `Jatuh tempo tgl ${room.dueDay}`;
+
+        const card = document.createElement('div');
+        card.className = `${cardBg} rounded-2xl border ${borderClass} p-4 shadow-2xs flex flex-col justify-between transition-all hover:shadow-sm`;
+        card.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-base font-extrabold text-slate-900">${room.name}</span>
+                  <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700">${dueText}</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">${room.tenant || 'Penghuni'} • Tarif ${formatRp(room.defaultRate)}</p>
+              </div>
+              ${statusBadge}
+            </div>
+
+            <div class="mt-3 pt-3 border-t border-slate-100 flex items-baseline justify-between">
+              <span class="text-xs text-slate-500">Terbayar bulan ini:</span>
+              <span class="text-lg font-extrabold ${d.status === 'paid' ? 'text-emerald-600' : 'text-slate-400'}">
+                ${d.status === 'paid' ? formatRp(d.amount) : (d.status === 'empty' ? '-' : 'Rp 0')}
+              </span>
+            </div>
+
+            ${d.note ? `<div class="mt-2 text-[11px] bg-amber-50 text-amber-800 px-2.5 py-1.5 rounded-lg border border-amber-200/70">📌 ${d.note}</div>` : ''}
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-1.5">
+            ${d.status === 'unpaid' ? `
+              <button onclick="quickPay(${idx})" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors">
+                ✓ Lunas (${formatShort(room.defaultRate)}rb)
+              </button>
+            ` : `
+              <button onclick="openPaymentModal(${idx})" class="flex-1 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">
+                Edit Bayar
+              </button>
+            `}
+            ${d.status === 'unpaid' ? `
+              <button onclick="openPaymentModal(${idx})" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs" title="Ubah Nominal / Status">
+                ✏️
+              </button>
+            ` : ''}
+            <button onclick="openRoomFormModal(${idx})" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs" title="Edit Penghuni & No. HP">
+              👤
+            </button>
+            <button onclick="sendWhatsAppReminder(${idx})" class="px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition-colors" title="Kirim / Salin Pengingat WhatsApp">
+              💬 WA
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function quickPay(idx) {
+      const ym = `${activeYear}-${activeMonth}`;
+      const prop = state.properties[activePropKey];
+      const rec = ensureRecord(activePropKey, ym);
+      const rate = prop.rooms[idx].defaultRate;
+      const day = prop.dueType === 'all_first' ? '01' : prop.rooms[idx].dueDay;
+      rec.rooms[idx] = {
+        status: 'paid',
+        amount: rate,
+        paidDate: `${ym}-${day}`,
+        note: rec.rooms[idx]?.note || ''
+      };
+      saveState();
+      renderAll();
+      showToast(`${prop.rooms[idx].name} ditandai Lunas (${formatRp(rate)})`);
+    }
+
+    function renderExpensesList(ym) {
+      const rec = ensureRecord(activePropKey, ym);
+      const list = document.getElementById('expenses-list');
+      const items = rec.expenses || [];
+      if (items.length === 0) {
+        list.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">Belum ada pengeluaran listrik/operasional tercatat pada bulan ini.</div>`;
+        return;
+      }
+      list.innerHTML = items.map((e, idx) => `
+        <div class="py-3 flex items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-slate-800">${e.category}</span>
+              <span class="text-[11px] text-slate-400">${e.date || ym}</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">${e.note || '-'}</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-sm font-extrabold text-rose-600">${formatRp(e.amount)}</span>
+            <button onclick="deleteExpense(${idx})" class="text-slate-400 hover:text-rose-600 text-xs p-1" title="Hapus">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderAnnualSheet() {
+      const prop = state.properties[activePropKey];
+      document.getElementById('annual-sheet-title').textContent = `Rekap Tahunan ${activeYear} (Sheet) — ${prop.fullTitle}`;
+      const table = document.getElementById('annual-sheet-table');
+
+      let html = `<thead><tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+        <th class="py-2.5 px-3 sticky left-0 bg-slate-100 z-10 font-bold border-r border-slate-200">Kamar</th>`;
+      MONTHS_SHORT.forEach(m => {
+        html += `<th class="py-2.5 px-2 text-center font-semibold min-w-[66px]">${m} '${activeYear.slice(2)}</th>`;
+      });
+      html += `<th class="py-2.5 px-3 text-right font-bold bg-slate-200/70">Total</th></tr></thead><tbody class="divide-y divide-slate-100">`;
+
+      const monthSums = Array(12).fill(0);
+      const monthExps = Array(12).fill(0);
+
+      prop.rooms.forEach((room, rIdx) => {
+        let rowTotal = 0;
+        const dueLabel = prop.dueType === 'per_room' ? ` - tgl ${room.dueDay}` : '';
+        html += `<tr class="hover:bg-slate-50">
+          <td class="py-2 px-3 sticky left-0 bg-white font-semibold text-slate-800 border-r border-slate-200 whitespace-nowrap">${room.name}${dueLabel}</td>`;
+        for (let m = 1; m <= 12; m++) {
+          const ym = `${activeYear}-${String(m).padStart(2, '0')}`;
+          const rec = ensureRecord(activePropKey, ym);
+          const cell = rec.rooms[rIdx] || { status: 'unpaid', amount: 0 };
+          let txt = '0', cls = 'text-amber-600';
+          if (cell.status === 'paid' && cell.amount > 0) {
+            txt = formatShort(cell.amount);
+            cls = 'bg-emerald-50/90 text-emerald-800 font-semibold';
+            monthSums[m - 1] += Number(cell.amount);
+            rowTotal += Number(cell.amount);
+          } else if (cell.status === 'empty') {
+            txt = 'kosong';
+            cls = 'bg-slate-100 text-slate-400 italic';
+          }
+          html += `<td onclick="openPaymentModal(${rIdx}, '${ym}')" class="py-2 px-2 text-center cursor-pointer hover:ring-1 hover:ring-indigo-500 ${cls}">${txt}</td>`;
+        }
+        html += `<td class="py-2 px-3 text-right font-bold text-slate-800 bg-slate-50">${formatShort(rowTotal)}</td></tr>`;
+      });
+
+      let grandIn = 0;
+      html += `<tr class="bg-emerald-50/80 font-bold text-emerald-900 border-t-2 border-slate-300">
+        <td class="py-2.5 px-3 sticky left-0 bg-emerald-50 border-r border-slate-200">Total Masuk</td>`;
+      monthSums.forEach(s => {
+        grandIn += s;
+        html += `<td class="py-2.5 px-2 text-center">${formatShort(s)}</td>`;
+      });
+      html += `<td class="py-2.5 px-3 text-right bg-emerald-100">${formatShort(grandIn)}</td></tr>`;
+
+      let grandExp = 0;
+      html += `<tr class="bg-rose-50/60 font-semibold text-rose-700">
+        <td class="py-2 px-3 sticky left-0 bg-rose-50 border-r border-slate-200">Listrik &amp; Ops</td>`;
+      for (let m = 1; m <= 12; m++) {
+        const ym = `${activeYear}-${String(m).padStart(2, '0')}`;
+        const rec = ensureRecord(activePropKey, ym);
+        const exp = (rec.expenses || []).reduce((a, b) => a + (Number(b.amount) || 0), 0);
+        monthExps[m - 1] = exp;
+        grandExp += exp;
+        html += `<td class="py-2 px-2 text-center">${exp > 0 ? '-' + formatShort(exp) : '0'}</td>`;
+      }
+      html += `<td class="py-2 px-3 text-right bg-rose-100/70">-${formatShort(grandExp)}</td></tr>`;
+
+      html += `<tr class="bg-slate-900 text-white font-bold">
+        <td class="py-2.5 px-3 sticky left-0 bg-slate-900 border-r border-slate-700">Bersih (Net)</td>`;
+      for (let m = 0; m < 12; m++) {
+        html += `<td class="py-2.5 px-2 text-center">${formatShort(monthSums[m] - monthExps[m])}</td>`;
+      }
+      html += `<td class="py-2.5 px-3 text-right text-emerald-300">${formatShort(grandIn - grandExp)}</td></tr></tbody>`;
+
+      table.innerHTML = html;
+    }
+
+    function renderHistorisTable() {
+      const prop = state.properties[activePropKey];
+      document.getElementById('historis-title').textContent = `Rekapitulasi Tahunan (Mei 2022 – Des 2026) — ${prop.fullTitle}`;
+      const table = document.getElementById('historis-table');
+      const years = ['2022', '2023', '2024', '2025', '2026'];
+
+      let html = `<thead><tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+        <th class="py-3 px-4 font-bold">Tahun</th>
+        <th class="py-3 px-4 text-right font-bold">Total Pemasukan Sewa</th>
+        <th class="py-3 px-4 text-right font-bold">Total Listrik &amp; Ops</th>
+        <th class="py-3 px-4 text-right font-bold">Pendapatan Bersih (Net)</th>
+        <th class="py-3 px-4 text-right font-bold">Rata-rata Bersih / Bln</th>
+      </tr></thead><tbody class="divide-y divide-slate-100">`;
+
+      let totIn = 0, totExp = 0;
+      years.forEach(yr => {
+        let yIn = 0, yExp = 0, mCount = 0;
+        for (let m = 1; m <= 12; m++) {
+          if (yr === '2022' && m < 5) continue;
+          mCount++;
+          const ym = `${yr}-${String(m).padStart(2, '0')}`;
+          const rec = ensureRecord(activePropKey, ym);
+          yIn += (rec.rooms || []).reduce((s, r) => s + (r.status === 'paid' ? (Number(r.amount) || 0) : 0), 0);
+          yExp += (rec.expenses || []).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        }
+        const yNet = yIn - yExp;
+        totIn += yIn;
+        totExp += yExp;
+        html += `<tr class="hover:bg-slate-50">
+          <td class="py-3 px-4 font-bold text-slate-900">${yr} ${yr === '2022' ? '<span class="text-xs font-normal text-slate-400">(Mei–Des)</span>' : ''}</td>
+          <td class="py-3 px-4 text-right font-semibold text-emerald-700">${formatRp(yIn)}</td>
+          <td class="py-3 px-4 text-right font-semibold text-rose-600">-${formatRp(yExp)}</td>
+          <td class="py-3 px-4 text-right font-extrabold text-slate-900">${formatRp(yNet)}</td>
+          <td class="py-3 px-4 text-right text-slate-600">${formatRp(Math.round(yNet / mCount))}/bln</td>
+        </tr>`;
+      });
+
+      html += `<tr class="bg-slate-900 text-white font-bold">
+        <td class="py-3.5 px-4">TOTAL AKUMULASI (2022–2026)</td>
+        <td class="py-3.5 px-4 text-right text-emerald-300">${formatRp(totIn)}</td>
+        <td class="py-3.5 px-4 text-right text-rose-300">-${formatRp(totExp)}</td>
+        <td class="py-3.5 px-4 text-right text-emerald-400 text-base">${formatRp(totIn - totExp)}</td>
+        <td class="py-3.5 px-4 text-right text-slate-300">${formatRp(Math.round((totIn - totExp) / 56))}/bln</td>
+      </tr></tbody>`;
+
+      table.innerHTML = html;
+    }
+
+    // WHATSAPP REMINDER TEMPLATES
+    function buildWhatsAppMessage(roomIdx) {
+      const prop = state.properties[activePropKey];
+      const room = prop.rooms[roomIdx];
+      if (prop.dueType === 'all_first') {
+        return `Assalamu'alaikum,\nAmit nggih mas2, mau ingetin aja,\nIni udah tanggal 1, saatnya bayar kost Pak Muhidin nggih, MAKSIMAL BAYAR TANGGAL 5 🙂🙏🙏🙏\nBisa transfer Mandiri Ahmad Soim : 1350017495464\n\nMohon kerjasamanya untuk bisa bayar tepat waktu nggih.\nSuwun mas`;
+      } else {
+        const tgl = parseInt(room.dueDay, 10) || 5;
+        return `Assalamu'alaikum,\nAmit nggih mas, mau ingetin aja,\nkarena ini udah tanggal ${tgl}, saatnya bayar kost nggih 🙂🙏🙏🙏\nBisa transfer ke Mandiri Ahmad Soim : 1350017495464\nSuwun mas 🙂🙏🏻`;
+      }
+    }
+
+    function sendWhatsAppReminder(roomIdx) {
+      const prop = state.properties[activePropKey];
+      const room = prop.rooms[roomIdx];
+      const msg = buildWhatsAppMessage(roomIdx);
+
+      if (room.phone && room.phone.length >= 10) {
+        const cleanPhone = room.phone.startsWith('0') ? '62' + room.phone.slice(1) : room.phone;
+        window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, '_blank');
+      } else {
+        copyToClipboard(msg);
+        showToast(`Pesan WA ${room.name} disalin! (Klik ikon 👤 untuk simpan No. HP penghuni)`);
+      }
+    }
+
+    function copyMonthlyReportWA() {
+      const ym = `${activeYear}-${activeMonth}`;
+      const prop = state.properties[activePropKey];
+      const rec = ensureRecord(activePropKey, ym);
+      const mName = MONTHS[parseInt(activeMonth, 10) - 1];
+
+      let lines = [`*REKAP ${prop.fullTitle.toUpperCase()} — ${mName.toUpperCase()} ${activeYear}*`];
+      let sumIn = 0;
+      prop.rooms.forEach((r, idx) => {
+        const d = rec.rooms[idx] || { status: 'unpaid', amount: 0 };
+        if (d.status === 'paid') {
+          sumIn += Number(d.amount);
+          lines.push(`✅ ${r.name}: ${formatRp(d.amount)}`);
+        } else if (d.status === 'empty') {
+          lines.push(`🚪 ${r.name}: Kosong`);
+        } else {
+          lines.push(`⏳ ${r.name}: Belum bayar (${formatRp(r.defaultRate)})`);
+        }
+      });
+      const sumExp = (rec.expenses || []).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      lines.push(`\n💰 Total Masuk: ${formatRp(sumIn)}`);
+      lines.push(`⚡ Listrik & Ops: ${formatRp(sumExp)}`);
+      lines.push(`✨ Bersih (Net): ${formatRp(sumIn - sumExp)}`);
+
+      copyToClipboard(lines.join('\n'));
+      showToast('Rekap bulanan berhasil disalin untuk WhatsApp!');
+    }
+
+    function copyToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+
+    // MODALS LOGIC
+    function openPaymentModal(roomIdx, customYm = null) {
+      const ym = customYm || `${activeYear}-${activeMonth}`;
+      const prop = state.properties[activePropKey];
+      const rec = ensureRecord(activePropKey, ym);
+      const room = prop.rooms[roomIdx];
+      const d = rec.rooms[roomIdx] || { status: 'unpaid', amount: 0, paidDate: '', note: '' };
+      const [y, m] = ym.split('-');
+
+      document.getElementById('pm-room-idx').value = roomIdx;
+      document.getElementById('pm-ym').value = ym;
+      document.getElementById('pm-title').textContent = `${room.name} — ${MONTHS[parseInt(m, 10) - 1]} ${y}`;
+      document.getElementById('pm-status').value = d.status;
+      document.getElementById('pm-amount').value = d.amount || room.defaultRate;
+      document.getElementById('pm-date').value = d.paidDate || `${ym}-${prop.dueType === 'all_first' ? '01' : room.dueDay}`;
+      document.getElementById('pm-note').value = d.note || '';
+      togglePmFields();
+      openModal('payment-modal');
+    }
+
+    function togglePmFields() {
+      const st = document.getElementById('pm-status').value;
+      document.getElementById('pm-amount-wrap').style.display = st === 'paid' ? 'block' : 'none';
+      document.getElementById('pm-date-wrap').style.display = st === 'paid' ? 'block' : 'none';
+    }
+
+    function savePayment() {
+      const idx = parseInt(document.getElementById('pm-room-idx').value, 10);
+      const ym = document.getElementById('pm-ym').value;
+      const status = document.getElementById('pm-status').value;
+      const amount = status === 'paid' ? (parseInt(document.getElementById('pm-amount').value, 10) || 0) : 0;
+      const paidDate = status === 'paid' ? document.getElementById('pm-date').value : '';
+      const note = document.getElementById('pm-note').value.trim();
+
+      const rec = ensureRecord(activePropKey, ym);
+      rec.rooms[idx] = { status, amount, paidDate, note };
+      saveState();
+      closeModal('payment-modal');
+      renderAll();
+      showToast('Pembayaran kamar disimpan!');
+    }
+
+    function openRoomFormModal(idx) {
+      const prop = state.properties[activePropKey];
+      document.getElementById('rm-idx').value = idx;
+      const delBtn = document.getElementById('rm-delete-btn');
+      if (idx === -1) {
+        document.getElementById('rm-title').textContent = 'Tambah Kamar Baru';
+        document.getElementById('rm-name').value = `No. ${prop.rooms.length + 1}`;
+        document.getElementById('rm-due').value = '05';
+        document.getElementById('rm-rate').value = 500000;
+        document.getElementById('rm-tenant').value = `Penghuni Kmr ${prop.rooms.length + 1}`;
+        document.getElementById('rm-phone').value = '';
+        delBtn.classList.add('hidden');
+      } else {
+        const r = prop.rooms[idx];
+        document.getElementById('rm-title').textContent = `Edit ${r.name}`;
+        document.getElementById('rm-name').value = r.name;
+        document.getElementById('rm-due').value = r.dueDay;
+        document.getElementById('rm-rate').value = r.defaultRate;
+        document.getElementById('rm-tenant').value = r.tenant || '';
+        document.getElementById('rm-phone').value = r.phone || '';
+        delBtn.classList.remove('hidden');
+      }
+      openModal('room-modal');
+    }
+
+    function saveRoomForm() {
+      const idx = parseInt(document.getElementById('rm-idx').value, 10);
+      const prop = state.properties[activePropKey];
+      const name = document.getElementById('rm-name').value.trim() || `No. ${prop.rooms.length + 1}`;
+      const dueDay = (document.getElementById('rm-due').value.trim() || '05').padStart(2, '0');
+      const defaultRate = parseInt(document.getElementById('rm-rate').value, 10) || 500000;
+      const tenant = document.getElementById('rm-tenant').value.trim();
+      const phone = document.getElementById('rm-phone').value.trim().replace(/[^0-9]/g, '');
+
+      if (idx === -1) {
+        prop.rooms.push({ name, dueDay, defaultRate, tenant, phone });
+      } else {
+        prop.rooms[idx] = { name, dueDay, defaultRate, tenant, phone };
+      }
+      saveState();
+      closeModal('room-modal');
+      renderAll();
+      showToast('Data kamar diperbarui!');
+    }
+
+    function deleteRoom() {
+      const idx = parseInt(document.getElementById('rm-idx').value, 10);
+      const prop = state.properties[activePropKey];
+      if (prop.rooms.length <= 1) return;
+      prop.rooms.splice(idx, 1);
+      Object.values(prop.records).forEach(rec => {
+        if (rec.rooms && rec.rooms.length > idx) rec.rooms.splice(idx, 1);
+      });
+      saveState();
+      closeModal('room-modal');
+      renderAll();
+      showToast('Kamar dihapus');
+    }
+
+    function openExpenseModal() {
+      const ym = `${activeYear}-${activeMonth}`;
+      const prop = state.properties[activePropKey];
+      document.getElementById('ex-amount').value = prop.defaultElec || 200000;
+      document.getElementById('ex-date').value = `${ym}-08`;
+      document.getElementById('ex-note').value = '';
+      openModal('expense-modal');
+    }
+
+    function saveExpense() {
+      const ym = `${activeYear}-${activeMonth}`;
+      const category = document.getElementById('ex-cat').value;
+      const amount = parseInt(document.getElementById('ex-amount').value, 10) || 0;
+      const date = document.getElementById('ex-date').value;
+      const note = document.getElementById('ex-note').value.trim();
+
+      const rec = ensureRecord(activePropKey, ym);
+      if (!rec.expenses) rec.expenses = [];
+      rec.expenses.push({ id: 'exp-' + Date.now(), category, amount, date, note });
+      saveState();
+      closeModal('expense-modal');
+      renderAll();
+      showToast('Pengeluaran tercatat!');
+    }
+
+    function deleteExpense(idx) {
+      const ym = `${activeYear}-${activeMonth}`;
+      const rec = ensureRecord(activePropKey, ym);
+      rec.expenses.splice(idx, 1);
+      saveState();
+      renderAll();
+      showToast('Catatan pengeluaran dihapus');
+    }
+
+    function openAddPropertyModal() {
+      openModal('add-prop-modal');
+    }
+
+    function saveNewProperty() {
+      const tabLabel = document.getElementById('np-tab').value.trim() || 'Kost Baru';
+      const fullTitle = document.getElementById('np-title').value.trim() || tabLabel;
+      const count = Math.min(30, Math.max(1, parseInt(document.getElementById('np-rooms').value, 10) || 5));
+      const rate = parseInt(document.getElementById('np-rate').value, 10) || 500000;
+
+      const key = 'kos_' + Date.now();
+      const rooms = Array.from({ length: count }, (_, i) => ({
+        name: `No. ${i + 1}`,
+        dueDay: '05',
+        defaultRate: rate,
+        tenant: `Penghuni Kmr ${i + 1}`,
+        phone: ''
+      }));
+
+      state.properties[key] = {
+        tabLabel,
+        fullTitle,
+        subtitle: 'Ngaliyan, Kota Semarang • WA Admin: 0878-3213-7923',
+        dueType: 'per_room',
+        defaultElec: 200000,
+        rooms,
+        records: {}
+      };
+      saveState();
+      closeModal('add-prop-modal');
+      selectProperty(key);
+      showToast(`${tabLabel} berhasil ditambahkan!`);
+    }
+
+    function exportCurrentCSV() {
+      const prop = state.properties[activePropKey];
+      let csv = `Kamar,${MONTHS_SHORT.map(m => m + ' ' + activeYear).join(',')},Total\n`;
+      prop.rooms.forEach((room, rIdx) => {
+        const row = [`"${room.name}"`];
+        let sum = 0;
+        for (let m = 1; m <= 12; m++) {
+          const ym = `${activeYear}-${String(m).padStart(2, '0')}`;
+          const rec = ensureRecord(activePropKey, ym);
+          const cell = rec.rooms[rIdx] || { status: 'unpaid', amount: 0 };
+          if (cell.status === 'paid') {
+            row.push(cell.amount);
+            sum += Number(cell.amount);
+          } else if (cell.status === 'empty') {
+            row.push('kosong');
+          } else {
+            row.push(0);
+          }
+        }
+        row.push(sum);
+        csv += row.join(',') + '\n';
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Rekap_${prop.tabLabel.replace(/\s+/g, '_')}_${activeYear}.csv`;
+      a.click();
+      showToast('File CSV berhasil diunduh!');
+    }
+
+    function openBackupModal() { openModal('backup-modal'); }
+
+    function downloadJSONBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Backup_Rekap_Kos_OemFAM_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      showToast('Backup JSON diunduh!');
+    }
+
+    function restoreJSONBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.properties) {
+            state = parsed;
+            saveState();
+            closeModal('backup-modal');
+            renderAll();
+            showToast('Data berhasil dipulihkan dari JSON!');
+          }
+        } catch (err) {
+          showToast('Format file JSON tidak valid');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetToExcelDefault() {
+      state = createInitialState();
+      saveState();
+      closeModal('backup-modal');
+      activePropKey = 'wahab';
+      renderAll();
+      showToast('Data berhasil dikembalikan ke catatan asli Excel (Mei 2022 – Des 2026)!');
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      setTimeout(() => t.classList.add('opacity-0'), 3000);
+    }
+
+    // Boot
+    renderAll();
+  </script>
+</body>
+</html>
