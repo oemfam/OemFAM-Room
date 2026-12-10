@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OemFAM Room — Kos Oem</title>
+  <title>Rekap Kos OemFAM</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -22,7 +22,6 @@
   <style>
     body { font-family: 'Inter', system-ui, sans-serif; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
-    /* Custom scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
@@ -42,19 +41,18 @@
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">Rekap Kos OemFAM</h1>
-            <button id="syncBadgeBtn" onclick="manualPullFromCloud()" title="Klik untuk tarik data terbaru dari Cloud sekarang"
-              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border transition cursor-pointer bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">
-              <span id="syncBadgeDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-              <span id="syncBadgeText">💾 Lokal</span>
+            <button id="syncBadgeBtn" onclick="manualSyncFromSheet()" title="Klik untuk sinkronisasi langsung dengan Google Sheets"
+              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border transition cursor-pointer bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/80">
+              <span id="syncBadgeDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span id="syncBadgeText">📊 GSheet Terhubung</span>
             </button>
           </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Pembayaran, Fasilitas Dinamis, Pengeluaran & Laporan Multi-Perangkat</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Sinkronisasi 2-Arah Google Sheets • Fasilitas Dinamis • Laporan Multi-Perangkat</p>
         </div>
       </div>
 
       <!-- Action Buttons -->
       <div class="flex items-center gap-2 flex-wrap">
-        <!-- Dark / Light Mode Toggle -->
         <button id="themeToggleBtn" onclick="toggleTheme()" title="Ganti Mode Gelap / Terang"
           class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
           <span id="themeIcon">🌙</span>
@@ -75,8 +73,8 @@
 
         <button onclick="openSyncModal()"
           class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white dark:bg-emerald-600 dark:hover:bg-emerald-500 shadow-sm transition cursor-pointer">
-          <span>☁️</span>
-          <span>Sync / Backup</span>
+          <span>📊</span>
+          <span>GSheet / Backup</span>
         </button>
       </div>
     </div>
@@ -87,12 +85,9 @@
 
     <!-- PROPERTY SWITCHER + PERIOD & VIEW NAVIGATION -->
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-      <!-- Property Tabs -->
       <div id="propertyTabs" class="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0"></div>
 
-      <!-- Month Navigator & View Tabs -->
       <div class="flex flex-wrap items-center gap-2.5">
-        <!-- Month Selector -->
         <div id="monthNavigator" class="inline-flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-1 shadow-xs">
           <button onclick="changeMonth(-1)" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition cursor-pointer" title="Bulan Sebelumnya">
             ◀
@@ -104,7 +99,6 @@
           </button>
         </div>
 
-        <!-- View Mode Tabs -->
         <div class="inline-flex bg-slate-200/70 dark:bg-slate-800/90 p-1 rounded-xl">
           <button onclick="setView('monthly')" id="tab-monthly"
             class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs">
@@ -257,6 +251,56 @@
 
   </main>
 
+  <!-- MODAL: PROPERTY ADD / EDIT -->
+  <div id="propertyModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <h3 id="propModalTitle" class="text-base font-bold text-slate-900 dark:text-white">🏡 Tambah Lokasi Kos Baru</h3>
+        <button onclick="closeModal('propertyModal')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg cursor-pointer">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs sm:text-sm">
+        <div>
+          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Nama Singkat (di Tab)</label>
+          <input type="text" id="propShortNameInput" placeholder="Misal: Kost Bu Siti"
+            class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Nama Lengkap Kos</label>
+          <input type="text" id="propFullNameInput" placeholder="Misal: Kost Bu Siti Ngaliyan"
+            class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Alamat / Keterangan</label>
+          <input type="text" id="propSubtitleInput" placeholder="Misal: Ngaliyan, Kota Semarang"
+            class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100" />
+        </div>
+        <div id="newPropInitialRoomsGroup" class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Jumlah Kamar Awal</label>
+            <input type="number" id="propRoomCountInput" value="5" min="1" max="50"
+              class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 tabular-nums" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Tarif Dasar Default (Rp)</label>
+            <input type="number" id="propDefaultRateInput" value="500000"
+              class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 tabular-nums" />
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
+        <button id="deletePropBtn" onclick="deleteCurrentProperty()" class="hidden px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 cursor-pointer">
+          Hapus Kos Ini
+        </button>
+        <div class="flex gap-2 ml-auto">
+          <button onclick="closeModal('propertyModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer">Batal</button>
+          <button onclick="savePropertyModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">Simpan Kos</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: PAYMENT / EDIT STATUS -->
   <div id="paymentModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
@@ -347,7 +391,6 @@
         </div>
       </div>
 
-      <!-- Dynamic Paid Facilities Checkboxes -->
       <div class="space-y-2">
         <div class="flex items-center justify-between">
           <label class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Fasilitas Tambahan Berbayar</label>
@@ -358,7 +401,6 @@
         <div id="roomFacilitiesCheckboxes" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
       </div>
 
-      <!-- Scope Application for Future Months -->
       <div class="bg-amber-50/80 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 rounded-xl p-3 space-y-1.5">
         <label class="block text-xs font-bold text-amber-800 dark:text-amber-300">Penerapan Tarif & Fasilitas:</label>
         <label class="flex items-start gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
@@ -394,10 +436,8 @@
         <button onclick="closeModal('facilityModal')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg cursor-pointer">✕</button>
       </div>
 
-      <!-- Existing Facilities List -->
       <div id="facilityCatalogList" class="space-y-2"></div>
 
-      <!-- Add New Facility Form -->
       <div class="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl p-3.5 space-y-2.5">
         <div class="text-xs font-bold text-slate-700 dark:text-slate-200">+ Tambah Jenis Fasilitas Baru</div>
         <div class="grid grid-cols-12 gap-2">
@@ -468,55 +508,43 @@
     </div>
   </div>
 
-  <!-- MODAL: CLOUD SYNC & BACKUP -->
+  <!-- MODAL: GOOGLE SHEETS SYNC & BACKUP -->
   <div id="syncModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
         <div>
-          <h3 class="text-base font-bold text-slate-900 dark:text-white">☁️ Cloud Sync (GitHub Gist) & Backup JSON</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Sinkronkan data otomatis antara HP dan Laptop.</p>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">📊 Sinkronisasi 2-Arah Google Sheets & Backup</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Semua editan di HP, PC, maupun Google Sheets otomatis menyatu.</p>
         </div>
         <button onclick="closeModal('syncModal')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg cursor-pointer">✕</button>
       </div>
 
-      <!-- Cloud Gist Config -->
       <div class="bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/70 rounded-xl p-4 space-y-3">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-emerald-900 dark:text-emerald-300">Koneksi GitHub Gist (Gratis)</span>
-          <span id="lastSyncInfo" class="text-[11px] text-emerald-700 dark:text-emerald-400">Belum terhubung</span>
+          <span class="text-xs font-bold text-emerald-900 dark:text-emerald-300">URL Web App Google Apps Script</span>
+          <span id="lastSyncInfo" class="text-[11px] text-emerald-700 dark:text-emerald-400">Terhubung</span>
         </div>
 
         <div class="space-y-2 text-xs">
-          <div>
-            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">GitHub Personal Access Token (izin: gist)</label>
-            <input type="password" id="gistTokenInput" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx"
-              class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100" />
-          </div>
-          <div>
-            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Gist ID (Kosongkan saat setup pertama, salin ke perangkat ke-2)</label>
-            <div class="flex gap-1.5">
-              <input type="text" id="gistIdInput" placeholder="Otomatis terisi atau tempel Gist ID dari perangkat lain"
-                class="flex-1 px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-mono text-xs" />
-              <button type="button" onclick="copyGistId()" class="px-2.5 py-2 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold cursor-pointer" title="Salin Gist ID">
-                📋
-              </button>
-            </div>
-          </div>
+          <input type="text" id="gsheetUrlInput"
+            class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-mono text-[11px]" />
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">
+            Sudah tertanam otomatis. Setiap perubahan di aplikasi langsung ditulis ke Google Sheets, dan editan manual di Google Sheets langsung terbaca saat aplikasi dibuka.
+          </p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-          <button onclick="connectAndPushCloud()"
+          <button onclick="saveUrlAndPushToSheet()"
             class="py-2 px-3 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
-            ⬆️ Simpan & Upload ke Cloud
+            ⬆️ Kirim Data Ini ke GSheet
           </button>
-          <button onclick="connectAndPullCloud()"
+          <button onclick="saveUrlAndPullFromSheet()"
             class="py-2 px-3 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600 text-white transition cursor-pointer">
-            ⬇️ Tarik Data dari Cloud
+            ⬇️ Tarik Data Terbaru GSheet
           </button>
         </div>
       </div>
 
-      <!-- Local JSON Backup & Export -->
       <div class="space-y-2.5 pt-1">
         <div class="text-xs font-bold text-slate-700 dark:text-slate-300">Backup Lokal & Export</div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -549,12 +577,14 @@
 
   <script>
     // ==========================================
-    // 1. STORAGE KEYS & DEFAULT SEED DATA
+    // 1. STORAGE KEYS & EMBEDDED GSHEET ENDPOINT
     // ==========================================
-    const STORAGE_KEY = 'rekap_kos_oemfam_v3';
-    const CLOUD_CFG_KEY = 'rekap_kos_oemfam_cloud_cfg_v1';
+    const STORAGE_KEY = 'rekap_kos_oemfam_v4';
+    const GSHEET_URL_KEY = 'rekap_kos_oemfam_gsheet_url_v1';
     const THEME_KEY = 'rekap_kos_oemfam_theme_v1';
-    const GIST_FILENAME = 'rekap_kos_oemfam_data.json';
+
+    // Default Web App URL milik Pendapatan Kos OemFAM (otomatis aktif di semua device)
+    const DEFAULT_GSHEET_URL = 'https://script.google.com/macros/s/AKfycbx7C9bAVC5wxsI5aEKMoAGC_ZT3bccuQGkBmb7mMp143amPeoHuQtyAeWWShKhJ9lH-/exec';
 
     const DEFAULT_FACILITIES = [
       { id: 'waterHeater', name: 'Pemanas Air', icon: '🚿', price: 25000 },
@@ -587,7 +617,6 @@
       const wahabRecords = {};
       const muhidinRecords = {};
 
-      // Generate historical records 2022-05 .. 2026-11
       const histMonths = [];
       for (let y = 2022; y <= 2026; y++) {
         const startM = (y === 2022) ? 5 : 1;
@@ -633,7 +662,6 @@
         };
       });
 
-      // Exact 2026-12 snapshot from user's latest backup
       wahabRecords["2026-12"] = {
         rooms: [
           { status: "paid", amount: 500000, paidDate: "2026-12-03", note: "", facilities: [] },
@@ -736,7 +764,7 @@
 
     let appData = (() => {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
+        const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('rekap_kos_oemfam_v3');
         if (saved) return normalizeData(JSON.parse(saved));
       } catch (e) { console.error(e); }
       return buildSeedData();
@@ -748,6 +776,7 @@
     let activeStatusFilter = 'all';
     let editingRoomIndex = null;
     let editingExpenseId = null;
+    let editingPropertyKey = null;
 
     // ==========================================
     // 3. DARK / LIGHT THEME ENGINE
@@ -773,7 +802,6 @@
       applyTheme(isDark ? 'light' : 'dark');
     }
 
-    // Initialize Theme on Load
     (() => {
       const savedTheme = localStorage.getItem(THEME_KEY);
       if (savedTheme) {
@@ -786,23 +814,13 @@
     })();
 
     // ==========================================
-    // 4. CLOUD SYNC ENGINE (GITHUB GIST)
+    // 4. GOOGLE SHEETS 2-WAY SYNC ENGINE
     // ==========================================
-    function getCloudConfig() {
-      try {
-        return JSON.parse(localStorage.getItem(CLOUD_CFG_KEY)) || { token: '', gistId: '', lastSync: '' };
-      } catch {
-        return { token: '', gistId: '', lastSync: '' };
-      }
+    function getGSheetUrl() {
+      return localStorage.getItem(GSHEET_URL_KEY) || DEFAULT_GSHEET_URL;
     }
 
-    function setCloudConfig(cfg) {
-      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cfg));
-      updateSyncBadge();
-    }
-
-    function updateSyncBadge(state = 'idle') {
-      const cfg = getCloudConfig();
+    function updateSyncBadge(state = 'idle', lastTime = '') {
       const btn = document.getElementById('syncBadgeBtn');
       const dot = document.getElementById('syncBadgeDot');
       const txt = document.getElementById('syncBadgeText');
@@ -810,180 +828,136 @@
 
       if (state === 'syncing') {
         dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-ping';
-        txt.textContent = '🔄 Menyinkronkan...';
+        txt.textContent = '🔄 Sinkronisasi GSheet...';
         return;
       }
 
-      if (cfg.token && cfg.gistId) {
-        btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border transition cursor-pointer bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/80';
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-        txt.textContent = '☁️ Tersinkron (Klik Refresh)';
-        if (lastInfo) lastInfo.textContent = cfg.lastSync ? `Terakhir sync: ${cfg.lastSync}` : 'Terhubung ke Gist';
-      } else {
-        btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border transition cursor-pointer bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700';
-        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
-        txt.textContent = '💾 Lokal';
-        if (lastInfo) lastInfo.textContent = 'Belum terhubung';
+      if (state === 'error') {
+        btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border transition cursor-pointer bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/80';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        txt.textContent = '⚠️ Offline (Klik Coba Lagi)';
+        return;
       }
+
+      btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border transition cursor-pointer bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/80';
+      dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+      txt.textContent = lastTime ? `📊 GSheet (${lastTime})` : '📊 GSheet Terhubung';
+      if (lastInfo && lastTime) lastInfo.textContent = `Terakhir sinkron: ${lastTime}`;
     }
 
     let pushTimer = null;
+    let isSyncing = false;
+
     function saveState(triggerCloud = true) {
       appData.updatedAt = Date.now();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-      if (triggerCloud) {
-        const cfg = getCloudConfig();
-        if (cfg.token && cfg.gistId) {
-          clearTimeout(pushTimer);
-          pushTimer = setTimeout(() => pushToGist(true), 800);
-        }
+      if (triggerCloud && getGSheetUrl()) {
+        clearTimeout(pushTimer);
+        pushTimer = setTimeout(() => pushToGSheet(true), 600);
       }
     }
 
-    async function pushToGist(silent = false) {
-      const cfg = getCloudConfig();
-      if (!cfg.token) {
-        if (!silent) showToast('Masukkan GitHub Token terlebih dahulu.');
-        return false;
-      }
-
+    async function pushToGSheet(silent = false) {
+      const url = getGSheetUrl();
+      if (!url) return false;
+      isSyncing = true;
       updateSyncBadge('syncing');
+
       try {
-        const payload = {
-          description: 'Rekap Kos OemFAM — Cloud Sync Database',
-          public: false,
-          files: {
-            [GIST_FILENAME]: {
-              content: JSON.stringify(appData, null, 2)
-            }
-          }
-        };
-
-        const url = cfg.gistId
-          ? `https://api.github.com/gists/${cfg.gistId}`
-          : 'https://api.github.com/gists';
-        const method = cfg.gistId ? 'PATCH' : 'POST';
-
         const res = await fetch(url, {
-          method,
-          headers: {
-            'Authorization': `token ${cfg.token}`,
-            'Accept': 'application/vnd.github.v3+json',
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(payload)
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ appData })
         });
-
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-
-        const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        const newCfg = { token: cfg.token, gistId: data.id, lastSync: nowStr };
-        setCloudConfig(newCfg);
-
-        const gistInput = document.getElementById('gistIdInput');
-        if (gistInput) gistInput.value = data.id;
-
-        if (!silent) showToast('Berhasil diunggah ke Cloud GitHub Gist!');
-        return true;
-      } catch (err) {
-        console.error(err);
-        updateSyncBadge('idle');
-        if (!silent) showToast('Gagal upload ke GitHub Gist. Periksa Token / Gist ID.');
-        return false;
-      }
-    }
-
-    async function pullFromGist(silent = false) {
-      const cfg = getCloudConfig();
-      if (!cfg.token || !cfg.gistId) return false;
-
-      updateSyncBadge('syncing');
-      try {
-        // Cache-busting query param + no-store so browser never serves stale Gist response
-        const res = await fetch(`https://api.github.com/gists/${cfg.gistId}?_t=${Date.now()}`, {
-          cache: 'no-store',
-          headers: {
-            'Authorization': `token ${cfg.token}`,
-            'Accept': 'application/vnd.github.v3+json'
-          }
-        });
-
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        const fileObj = data.files && data.files[GIST_FILENAME];
-        if (!fileObj || !fileObj.content) throw new Error('File tidak ditemukan di Gist');
-
-        const remoteData = normalizeData(JSON.parse(fileObj.content));
-        appData = remoteData;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-
-        if (!appData.properties[activePropKey]) {
-          activePropKey = Object.keys(appData.properties)[0];
+        const json = await res.json();
+        if (json && json.ok && json.appData) {
+          appData = normalizeData(json.appData);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+          renderAll();
         }
-
-        const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        setCloudConfig({ ...cfg, lastSync: nowStr });
-        renderAll();
-        if (!silent) showToast('Data terbaru berhasil ditarik dari Cloud!');
+        const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        updateSyncBadge('idle', nowStr);
+        if (!silent) showToast('Data berhasil dikirim ke Google Sheets!');
         return true;
       } catch (err) {
-        console.error(err);
-        updateSyncBadge('idle');
-        if (!silent) showToast('Gagal menarik data dari Cloud.');
+        console.error('GSheet Push Error:', err);
+        updateSyncBadge('error');
+        if (!silent) showToast('Gagal mengirim ke Google Sheets. Periksa koneksi.');
         return false;
+      } finally {
+        isSyncing = false;
       }
     }
 
-    function manualPullFromCloud() {
-      const cfg = getCloudConfig();
-      if (cfg.token && cfg.gistId) {
-        pullFromGist(false);
-      } else {
-        openSyncModal();
+    async function pullFromGSheet(silent = false) {
+      const url = getGSheetUrl();
+      if (!url || isSyncing) return false;
+      isSyncing = true;
+      updateSyncBadge('syncing');
+
+      try {
+        const res = await fetch(`${url}?_t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+
+        const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        if (json && json.ok) {
+          if (json.appData) {
+            appData = normalizeData(json.appData);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            if (!appData.properties[activePropKey]) {
+              activePropKey = Object.keys(appData.properties)[0];
+            }
+            renderAll();
+            updateSyncBadge('idle', nowStr);
+            if (!silent) showToast('Data terbaru ditarik dari Google Sheets!');
+          } else {
+            isSyncing = false;
+            await pushToGSheet(true);
+            if (!silent) showToast('Database awal berhasil diinisialisasi ke Google Sheets!');
+          }
+          return true;
+        }
+        throw new Error('Respons tidak valid');
+      } catch (err) {
+        console.error('GSheet Pull Error:', err);
+        updateSyncBadge('error');
+        if (!silent) showToast('Gagal menarik data dari Google Sheets.');
+        return false;
+      } finally {
+        isSyncing = false;
       }
     }
 
-    // Auto-pull when user returns to browser tab / switches window (fixes PC vs HP lag)
+    function manualSyncFromSheet() {
+      pullFromGSheet(false);
+    }
+
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
-        const cfg = getCloudConfig();
-        if (cfg.token && cfg.gistId) {
-          pullFromGist(true);
-        }
+        pullFromGSheet(true);
       }
     });
 
     function openSyncModal() {
-      const cfg = getCloudConfig();
-      document.getElementById('gistTokenInput').value = cfg.token || '';
-      document.getElementById('gistIdInput').value = cfg.gistId || '';
-      updateSyncBadge();
+      document.getElementById('gsheetUrlInput').value = getGSheetUrl();
       openModal('syncModal');
     }
 
-    async function connectAndPushCloud() {
-      const token = document.getElementById('gistTokenInput').value.trim();
-      const gistId = document.getElementById('gistIdInput').value.trim();
-      if (!token) return showToast('Tempelkan GitHub Token terlebih dahulu.');
-      setCloudConfig({ token, gistId, lastSync: '' });
-      await pushToGist(false);
+    async function saveUrlAndPushToSheet() {
+      const url = document.getElementById('gsheetUrlInput').value.trim();
+      if (!url) return showToast('Masukkan URL Google Apps Script.');
+      localStorage.setItem(GSHEET_URL_KEY, url);
+      await pushToGSheet(false);
     }
 
-    async function connectAndPullCloud() {
-      const token = document.getElementById('gistTokenInput').value.trim();
-      const gistId = document.getElementById('gistIdInput').value.trim();
-      if (!token || !gistId) return showToast('Isi Token dan Gist ID untuk menarik data.');
-      setCloudConfig({ token, gistId, lastSync: '' });
-      const ok = await pullFromGist(false);
+    async function saveUrlAndPullFromSheet() {
+      const url = document.getElementById('gsheetUrlInput').value.trim();
+      if (!url) return showToast('Masukkan URL Google Apps Script.');
+      localStorage.setItem(GSHEET_URL_KEY, url);
+      const ok = await pullFromGSheet(false);
       if (ok) closeModal('syncModal');
-    }
-
-    function copyGistId() {
-      const val = document.getElementById('gistIdInput').value.trim();
-      if (!val) return showToast('Gist ID belum tersedia.');
-      navigator.clipboard.writeText(val);
-      showToast('Gist ID disalin ke clipboard!');
     }
 
     // ==========================================
@@ -992,7 +966,6 @@
     function getOrCreateMonthRecord(propKey, ym) {
       const prop = appData.properties[propKey];
       if (!prop.records[ym]) {
-        // Find closest previous month to inherit facility flags
         const sortedMonths = Object.keys(prop.records).sort();
         const prevMonths = sortedMonths.filter(m => m < ym);
         const prevYm = prevMonths.length ? prevMonths[prevMonths.length - 1] : null;
@@ -1016,7 +989,6 @@
           expenses: []
         };
       } else {
-        // Ensure array length matches prop.rooms
         const rec = prop.records[ym];
         while (rec.rooms.length < prop.rooms.length) {
           const idx = rec.rooms.length;
@@ -1089,7 +1061,7 @@
     }
 
     // ==========================================
-    // 7. RENDERING UI
+    // 7. RENDERING UI & PROPERTY MANAGEMENT
     // ==========================================
     function renderAll() {
       renderPropertyTabs();
@@ -1101,26 +1073,130 @@
 
     function renderPropertyTabs() {
       const container = document.getElementById('propertyTabs');
-      container.innerHTML = Object.keys(appData.properties).map(key => {
+      const tabsHtml = Object.keys(appData.properties).map(key => {
         const prop = appData.properties[key];
         const isActive = key === activePropKey;
         return `
-          <button onclick="selectProperty('${key}')"
-            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition cursor-pointer ${
-              isActive
-                ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 border-2 border-emerald-500 shadow-xs'
-                : 'bg-white/70 dark:bg-slate-900/60 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 hover:text-slate-900 dark:hover:text-white'
-            }">
-            <span>🏡</span>
-            <span>${prop.shortName}</span>
-          </button>
+          <div class="inline-flex items-center rounded-xl transition ${
+            isActive
+              ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 border-2 border-emerald-500 shadow-xs'
+              : 'bg-white/70 dark:bg-slate-900/60 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 hover:text-slate-900 dark:hover:text-white'
+          }">
+            <button onclick="selectProperty('${key}')"
+              class="inline-flex items-center gap-2 pl-3.5 pr-2 py-2 text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer">
+              <span>🏡</span>
+              <span>${prop.shortName}</span>
+            </button>
+            ${isActive ? `
+              <button onclick="openEditPropertyModal('${key}')" title="Edit atau Hapus Kos Ini"
+                class="pr-2.5 pl-1 py-2 text-xs text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer">
+                ✏️
+              </button>
+            ` : ''}
+          </div>
         `;
       }).join('');
+
+      const addBtnHtml = `
+        <button onclick="openAddPropertyModal()" title="Tambah Lokasi Kos Baru"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition cursor-pointer">
+          <span>+</span>
+          <span>Tambah Kos</span>
+        </button>
+      `;
+
+      container.innerHTML = tabsHtml + addBtnHtml;
     }
 
     function selectProperty(key) {
       activePropKey = key;
       renderAll();
+    }
+
+    function openAddPropertyModal() {
+      editingPropertyKey = null;
+      document.getElementById('propModalTitle').textContent = '🏡 Tambah Lokasi Kos Baru';
+      document.getElementById('propShortNameInput').value = '';
+      document.getElementById('propFullNameInput').value = '';
+      document.getElementById('propSubtitleInput').value = 'Ngaliyan, Kota Semarang';
+      document.getElementById('propRoomCountInput').value = 5;
+      document.getElementById('propDefaultRateInput').value = 500000;
+      document.getElementById('newPropInitialRoomsGroup').classList.remove('hidden');
+      document.getElementById('deletePropBtn').classList.add('hidden');
+      openModal('propertyModal');
+    }
+
+    function openEditPropertyModal(key) {
+      editingPropertyKey = key;
+      const prop = appData.properties[key];
+      document.getElementById('propModalTitle').textContent = `✏️ Edit ${prop.shortName}`;
+      document.getElementById('propShortNameInput').value = prop.shortName || '';
+      document.getElementById('propFullNameInput').value = prop.name || '';
+      document.getElementById('propSubtitleInput').value = prop.subtitle || '';
+      document.getElementById('newPropInitialRoomsGroup').classList.add('hidden');
+      document.getElementById('deletePropBtn').classList.toggle('hidden', Object.keys(appData.properties).length <= 1);
+      openModal('propertyModal');
+    }
+
+    function savePropertyModal() {
+      const shortName = document.getElementById('propShortNameInput').value.trim();
+      const fullName = document.getElementById('propFullNameInput').value.trim() || shortName;
+      const subtitle = document.getElementById('propSubtitleInput').value.trim();
+
+      if (!shortName) return showToast('Masukkan nama singkat kos terlebih dahulu.');
+
+      if (editingPropertyKey) {
+        const prop = appData.properties[editingPropertyKey];
+        prop.shortName = shortName;
+        prop.name = fullName;
+        prop.subtitle = subtitle;
+        showToast(`Data "${shortName}" berhasil diperbarui.`);
+      } else {
+        const roomCount = Math.max(1, Math.min(50, parseInt(document.getElementById('propRoomCountInput').value, 10) || 5));
+        const defaultRate = Number(document.getElementById('propDefaultRateInput').value) || 500000;
+        const newKey = 'kos_' + Date.now();
+
+        const rooms = Array.from({ length: roomCount }, (_, i) => ({
+          id: i + 1,
+          name: `Kamar ${String(i + 1).padStart(2, '0')}`,
+          dueDay: '01',
+          defaultRate,
+          facilities: [],
+          tenant: '',
+          phone: ''
+        }));
+
+        appData.properties[newKey] = {
+          shortName,
+          name: fullName,
+          subtitle,
+          dueLabel: 'Tagih serentak tgl 01',
+          rooms,
+          records: {}
+        };
+        activePropKey = newKey;
+        getOrCreateMonthRecord(newKey, activeMonth);
+        showToast(`Kos baru "${shortName}" (${roomCount} kamar) berhasil ditambahkan!`);
+      }
+
+      saveState();
+      closeModal('propertyModal');
+      renderAll();
+    }
+
+    function deleteCurrentProperty() {
+      if (!editingPropertyKey) return;
+      const keys = Object.keys(appData.properties);
+      if (keys.length <= 1) return showToast('Minimal harus ada 1 kos yang tersimpan.');
+      const propName = appData.properties[editingPropertyKey].shortName;
+      if (!confirm(`Yakin ingin menghapus seluruh data "${propName}"?`)) return;
+
+      delete appData.properties[editingPropertyKey];
+      activePropKey = Object.keys(appData.properties)[0];
+      saveState();
+      closeModal('propertyModal');
+      renderAll();
+      showToast(`"${propName}" telah dihapus.`);
     }
 
     function changeMonth(delta) {
@@ -1181,7 +1257,6 @@
       const netProfit = collectedTotal - expenseTotal;
       const remainingTotal = Math.max(0, targetTotal - collectedTotal);
 
-      // Update KPIs
       document.getElementById('kpiTarget').textContent = formatRp(targetTotal);
       document.getElementById('kpiOccupied').textContent = `${occupiedCount}/${prop.rooms.length} kamar terisi`;
       document.getElementById('kpiCollected').textContent = formatRp(collectedTotal);
@@ -1191,7 +1266,6 @@
       document.getElementById('kpiNet').textContent = formatRp(netProfit);
       document.getElementById('kpiPropSubtitle').textContent = `${prop.name} • ${formatMonthLabel(activeMonth)}`;
 
-      // Render Status Filter Pills
       const filterDefs = [
         { key: 'all', label: `Semua (${counts.all})` },
         { key: 'unpaid', label: `Belum Bayar (${counts.unpaid})` },
@@ -1214,7 +1288,6 @@
         `;
       }).join('');
 
-      // Render Room Cards
       const grid = document.getElementById('roomsGrid');
       const filteredRooms = prop.rooms.map((room, idx) => ({ room, rRec: rec.rooms[idx], idx }))
         .filter(({ room, rRec }) => {
@@ -1272,7 +1345,6 @@
 
           return `
             <div class="bg-white dark:bg-slate-900 border ${statusStyles.border} rounded-2xl p-4 flex flex-col justify-between gap-3.5 shadow-xs transition">
-              <!-- Card Top -->
               <div class="flex items-start justify-between gap-2">
                 <div class="flex items-start gap-3 min-w-0">
                   <div class="w-10 h-10 rounded-xl bg-slate-900 dark:bg-slate-800 text-white font-extrabold text-sm flex items-center justify-center shrink-0">
@@ -1298,10 +1370,8 @@
                 </div>
               </div>
 
-              <!-- Facility Badges -->
               ${facBadges ? `<div class="flex flex-wrap gap-1.5">${facBadges}</div>` : ''}
 
-              <!-- Billing Box -->
               <div class="bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 rounded-xl p-3 space-y-1.5 text-xs tabular-nums">
                 <div class="flex justify-between text-slate-600 dark:text-slate-300">
                   <span>Tagihan (${formatRp(bill.baseRate)}${bill.facTotal > 0 ? ' + Fasilitas' : ''}):</span>
@@ -1324,7 +1394,6 @@
                 ` : ''}
               </div>
 
-              <!-- Card Actions -->
               <div class="grid grid-cols-12 gap-2 pt-0.5">
                 <button onclick="quickMarkPaid(${idx})"
                   class="col-span-5 py-2 px-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
@@ -1344,7 +1413,6 @@
         }).join('');
       }
 
-      // Render Expenses
       const expList = document.getElementById('expensesList');
       if (rec.expenses.length === 0) {
         expList.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">Belum ada pengeluaran tercatat di bulan ${formatMonthLabel(activeMonth)}.</div>`;
@@ -1861,7 +1929,7 @@
           saveState(true);
           renderAll();
           closeModal('syncModal');
-          showToast('Data backup JSON berhasil dipulihkan!');
+          showToast('Data backup JSON berhasil dipulihkan & dikirim ke GSheet!');
         } catch (err) {
           showToast('File JSON tidak valid.');
         }
@@ -1895,22 +1963,14 @@
       saveState(true);
       renderAll();
       closeModal('syncModal');
-      showToast('Data dikembalikan ke data awal.');
+      showToast('Data dikembalikan ke data awal & dikirim ke GSheet.');
     }
 
     // ==========================================
-    // 14. INITIAL BOOT
+    // 14. INITIAL BOOT & AUTO-SYNC
     // ==========================================
-    updateSyncBadge();
     renderAll();
-
-    // Auto-pull latest data on page load if Cloud Sync is configured
-    (() => {
-      const cfg = getCloudConfig();
-      if (cfg.token && cfg.gistId) {
-        pullFromGist(true);
-      }
-    })();
+    pullFromGSheet(true);
   </script>
 </body>
 </html>
