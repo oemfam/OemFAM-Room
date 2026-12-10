@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rekap Kos OemFAM</title>
+  
+  <!-- FAVICON LOGO RUMAH HIJAU (Agar tab PC & shortcut HP tidak bergambar bola dunia) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23059669'/%3E%3Cpath d='M12 31L32 14l20 17' fill='none' stroke='%23f97316' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M18 28v20a2 2 0 002 2h24a2 2 0 002-2V28' fill='%23fed7aa'/%3E%3Crect x='25' y='35' width='8' height='15' rx='1' fill='%2378350f'/%3E%3Crect x='36' y='34' width='6' height='6' rx='1' fill='%2338bdf8'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23059669'/%3E%3Cpath d='M12 31L32 14l20 17' fill='none' stroke='%23f97316' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M18 28v20a2 2 0 002 2h24a2 2 0 002-2V28' fill='%23fed7aa'/%3E%3Crect x='25' y='35' width='8' height='15' rx='1' fill='%2378350f'/%3E%3Crect x='36' y='34' width='6' height='6' rx='1' fill='%2338bdf8'/%3E%3C/svg%3E" />
+
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -580,10 +585,9 @@
     // 1. STORAGE KEYS & EMBEDDED GSHEET ENDPOINT
     // ==========================================
     const STORAGE_KEY = 'rekap_kos_oemfam_v4';
-    const GSHEET_URL_KEY = 'rekap_kos_oemfam_gsheet_url_v1';
+    const GSHEET_URL_KEY = 'rekap_kos_oemfam_gsheet_url_v2';
     const THEME_KEY = 'rekap_kos_oemfam_theme_v1';
 
-    // Default Web App URL milik Pendapatan Kos OemFAM (otomatis aktif di semua device)
     const DEFAULT_GSHEET_URL = 'https://script.google.com/macros/s/AKfycbx7C9bAVC5wxsI5aEKMoAGC_ZT3bccuQGkBmb7mMp143amPeoHuQtyAeWWShKhJ9lH-/exec';
 
     const DEFAULT_FACILITIES = [
@@ -814,7 +818,7 @@
     })();
 
     // ==========================================
-    // 4. GOOGLE SHEETS 2-WAY SYNC ENGINE
+    // 4. GOOGLE SHEETS 2-WAY SYNC ENGINE (CORS-SAFE)
     // ==========================================
     function getGSheetUrl() {
       return localStorage.getItem(GSHEET_URL_KEY) || DEFAULT_GSHEET_URL;
@@ -866,11 +870,11 @@
       try {
         const res = await fetch(url, {
           method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          redirect: 'follow',
           body: JSON.stringify({ appData })
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json = await res.json();
+        const text = await res.text();
+        const json = JSON.parse(text);
         if (json && json.ok && json.appData) {
           appData = normalizeData(json.appData);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
@@ -883,7 +887,7 @@
       } catch (err) {
         console.error('GSheet Push Error:', err);
         updateSyncBadge('error');
-        if (!silent) showToast('Gagal mengirim ke Google Sheets. Periksa koneksi.');
+        if (!silent) showToast('Gagal mengirim ke GSheet. Pastikan Deploy > Who has access = Anyone.');
         return false;
       } finally {
         isSyncing = false;
@@ -897,9 +901,13 @@
       updateSyncBadge('syncing');
 
       try {
-        const res = await fetch(`${url}?_t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json = await res.json();
+        // Simple GET without custom headers/cache options so browser skips CORS preflight
+        const res = await fetch(`${url}?t=${Date.now()}`, {
+          method: 'GET',
+          redirect: 'follow'
+        });
+        const text = await res.text();
+        const json = JSON.parse(text);
 
         const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
         if (json && json.ok) {
@@ -923,7 +931,7 @@
       } catch (err) {
         console.error('GSheet Pull Error:', err);
         updateSyncBadge('error');
-        if (!silent) showToast('Gagal menarik data dari Google Sheets.');
+        if (!silent) showToast('Gagal menarik data GSheet. Cek izin "Anyone" di Apps Script.');
         return false;
       } finally {
         isSyncing = false;
