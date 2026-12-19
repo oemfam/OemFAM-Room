@@ -800,27 +800,48 @@
         const text = ocrRes.data.text || '';
         const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
 
-        let namaKtp = '', alamatParts = [], kotaOrigin = '';
+        const cleanText = (s) => s
+          .replace(/[^a-zA-Z0-9\s\/,.-]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        let namaKtp = '', alamatJalan = '', rtRw = '', kelDesa = '', kecamatan = '', kotaOrigin = '';
+
         for (let i = 0; i < lines.length; i++) {
           const ln = lines[i];
+
           if (!namaKtp && /NAMA/i.test(ln)) {
-            const cleaned = ln.replace(/.*NAMA\s*[:;.]?\s*/i, '').replace(/[^a-zA-Z\s'.]/g, '').trim();
-            if (cleaned.length > 2) namaKtp = cleaned;
-          }
-          if (/ALAMAT|RT\/RW|KEL\/DESA|KECAMATAN/i.test(ln)) {
-            alamatParts.push(ln.replace(/^(ALAMAT|RT\/RW|KEL\/DESA|KECAMATAN)\s*[:;.]?\s*/i, '').trim());
-          }
-          if (/KABUPATEN|KOTA/i.test(ln) && !kotaOrigin) {
-            kotaOrigin = ln.replace(/.*(KABUPATEN|KOTA)\s*/i, '').trim();
+            const val = cleanText(ln.replace(/.*NAMA\s*[:;.]?\s*/i, ''));
+            if (val.length > 2) namaKtp = val;
+          } else if (!alamatJalan && /ALAMAT/i.test(ln)) {
+            alamatJalan = cleanText(ln.replace(/.*ALAMAT\s*[:;.]?\s*/i, ''));
+          } else if (!rtRw && /RT\s*\/?\s*RW/i.test(ln)) {
+            const m = ln.match(/(\d{2,3}\s*\/\s*\d{2,3})/);
+            if (m) rtRw = m[1].replace(/\s+/g, '');
+          } else if (!kelDesa && /(KEL|DESA)/i.test(ln)) {
+            kelDesa = cleanText(ln.replace(/.*(KEL\s*\/?\s*DESA|KEL|DESA)\s*[:;.]?\s*/i, ''));
+          } else if (!kecamatan && /KECAMATAN/i.test(ln)) {
+            kecamatan = cleanText(ln.replace(/.*KECAMATAN\s*[:;.]?\s*/i, ''));
+          } else if (!kotaOrigin && /(KABUPATEN|KOTA)/i.test(ln)) {
+            kotaOrigin = cleanText(ln.replace(/.*(KABUPATEN|KOTA)\s*/i, ''));
           }
         }
 
         if (namaKtp) {
           const formattedName = toTitleCase(namaKtp);
-          document.getElementById('roomTenantInput').value = formattedName.startsWith('Mas ') || formattedName.startsWith('Pak ') ? formattedName : `Mas ${formattedName}`;
+          document.getElementById('roomTenantInput').value =
+            /^(Mas|Pak|Mbak|Bu)\s+/i.test(formattedName) ? formattedName : `Mas ${formattedName}`;
         }
-        if (alamatParts.length > 0) {
-          document.getElementById('roomAddressInput').value = toTitleCase(alamatParts.join(', '));
+
+        const alamatArr = [];
+        if (alamatJalan) alamatArr.push(toTitleCase(alamatJalan));
+        if (rtRw) alamatArr.push(`RT/RW ${rtRw}`);
+        if (kelDesa) alamatArr.push(`Kel/Desa ${toTitleCase(kelDesa)}`);
+        if (kecamatan) alamatArr.push(`Kec. ${toTitleCase(kecamatan)}`);
+        if (kotaOrigin) alamatArr.push(toTitleCase(kotaOrigin));
+
+        if (alamatArr.length > 0) {
+          document.getElementById('roomAddressInput').value = alamatArr.join(', ');
         }
         if (kotaOrigin) {
           document.getElementById('roomOriginInput').value = toTitleCase(kotaOrigin);
