@@ -3,21 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rekap Kos OemFAM</title>
+  <title>Rekap Kos OemFAM — Sinkronisasi Google Sheets 2-Arah</title>
   
-  <!-- FAVICON LOGO RUMAH HIJAU (Agar tab PC & shortcut HP tidak bergambar bola dunia) -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23059669'/%3E%3Cpath d='M12 31L32 14l20 17' fill='none' stroke='%23f97316' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M18 28v20a2 2 0 002 2h24a2 2 0 002-2V28' fill='%23fed7aa'/%3E%3Crect x='25' y='35' width='8' height='15' rx='1' fill='%2378350f'/%3E%3Crect x='36' y='34' width='6' height='6' rx='1' fill='%2338bdf8'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23059669'/%3E%3Cpath d='M12 31L32 14l20 17' fill='none' stroke='%23f97316' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M18 28v20a2 2 0 002 2h24a2 2 0 002-2V28' fill='%23fed7aa'/%3E%3Crect x='25' y='35' width='8' height='15' rx='1' fill='%2378350f'/%3E%3Crect x='36' y='34' width='6' height='6' rx='1' fill='%2338bdf8'/%3E%3C/svg%3E" />
 
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-          }
+          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] }
         }
       }
     }
@@ -38,48 +36,33 @@
   <!-- TOP HEADER -->
   <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <!-- Brand + Sync Status -->
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center text-white text-xl shadow-sm shadow-emerald-600/20">
-          🏠
-        </div>
+        <div class="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center text-white text-xl shadow-sm">🏠</div>
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">Rekap Kos OemFAM</h1>
-            <button id="syncBadgeBtn" onclick="manualSyncFromSheet()" title="Klik untuk sinkronisasi langsung dengan Google Sheets"
+            <button id="syncBadgeBtn" onclick="manualSyncFromSheet()"
               class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border transition cursor-pointer bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/80">
               <span id="syncBadgeDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
               <span id="syncBadgeText">📊 GSheet Terhubung</span>
             </button>
           </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Sinkronisasi 2-Arah Google Sheets • Fasilitas Dinamis • Laporan Multi-Perangkat</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Sinkronisasi 2-Arah • e-KTP Auto-Scan • Pindah Kamar & Arsip Alumni</p>
         </div>
       </div>
 
-      <!-- Action Buttons -->
       <div class="flex items-center gap-2 flex-wrap">
-        <button id="themeToggleBtn" onclick="toggleTheme()" title="Ganti Mode Gelap / Terang"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
-          <span id="themeIcon">🌙</span>
-          <span id="themeLabel" class="hidden md:inline">Mode Gelap</span>
+        <button id="themeToggleBtn" onclick="toggleTheme()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+          <span id="themeIcon">🌙</span><span id="themeLabel" class="hidden md:inline">Mode Gelap</span>
         </button>
-
-        <button onclick="copyMonthlyWARecap()"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70 transition cursor-pointer">
-          <span>📋</span>
-          <span>Salin Rekap WA</span>
+        <button onclick="copyMonthlyWARecap()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70 transition cursor-pointer">
+          <span>📋</span><span>Salin Rekap WA</span>
         </button>
-
-        <button onclick="openFacilityModal()"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/70 transition cursor-pointer">
-          <span>⚡</span>
-          <span>Fasilitas & Tarif</span>
+        <button onclick="openFacilityModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/70 transition cursor-pointer">
+          <span>⚡</span><span>Fasilitas & Tarif</span>
         </button>
-
-        <button onclick="openSyncModal()"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white dark:bg-emerald-600 dark:hover:bg-emerald-500 shadow-sm transition cursor-pointer">
-          <span>📊</span>
-          <span>GSheet / Backup</span>
+        <button onclick="openSyncModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white dark:bg-emerald-600 dark:hover:bg-emerald-500 shadow-sm transition cursor-pointer">
+          <span>📊</span><span>GSheet / Backup</span>
         </button>
       </div>
     </div>
@@ -87,131 +70,107 @@
 
   <!-- MAIN CONTAINER -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
-
-    <!-- PROPERTY SWITCHER + PERIOD & VIEW NAVIGATION -->
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
       <div id="propertyTabs" class="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0"></div>
 
       <div class="flex flex-wrap items-center gap-2.5">
         <div id="monthNavigator" class="inline-flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-1 shadow-xs">
-          <button onclick="changeMonth(-1)" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition cursor-pointer" title="Bulan Sebelumnya">
-            ◀
-          </button>
-          <input type="month" id="monthPicker" onchange="onMonthInputChange(this.value)"
-            class="px-2.5 py-1 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 bg-transparent border-0 focus:outline-none cursor-pointer" />
-          <button onclick="changeMonth(1)" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition cursor-pointer" title="Bulan Berikutnya">
-            ▶
-          </button>
+          <button onclick="changeMonth(-1)" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer">◀</button>
+          <input type="month" id="monthPicker" onchange="onMonthInputChange(this.value)" class="px-2.5 py-1 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 bg-transparent border-0 focus:outline-none cursor-pointer" />
+          <button onclick="changeMonth(1)" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer">▶</button>
         </div>
 
-        <div class="inline-flex bg-slate-200/70 dark:bg-slate-800/90 p-1 rounded-xl">
-          <button onclick="setView('monthly')" id="tab-monthly"
-            class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs">
-            Bulanan
-          </button>
-          <button onclick="setView('annual')" id="tab-annual"
-            class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
-            Rekap Tahunan
-          </button>
-          <button onclick="setView('multiyear')" id="tab-multiyear"
-            class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
-            2022–2026+
-          </button>
+        <div class="inline-flex bg-slate-200/70 dark:bg-slate-800/90 p-1 rounded-xl overflow-x-auto">
+          <button onclick="setView('monthly')" id="tab-monthly" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs whitespace-nowrap">Bulanan</button>
+          <button onclick="setView('database')" id="tab-database" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white whitespace-nowrap">👥 Database</button>
+          <button onclick="setView('annual')" id="tab-annual" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white whitespace-nowrap">Tahunan</button>
+          <button onclick="setView('multiyear')" id="tab-multiyear" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white whitespace-nowrap">2022–2026+</button>
         </div>
       </div>
     </div>
 
-    <!-- VIEW 1: MONTHLY DASHBOARD -->
+    <!-- VIEW 1: MONTHLY -->
     <section id="view-monthly" class="space-y-5">
-      <!-- KPI CARDS -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-xs">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Target Pemasukan</span>
-            <span class="text-base">🎯</span>
-          </div>
+          <div class="flex items-center justify-between"><span class="text-xs font-medium text-slate-500 dark:text-slate-400">Target Pemasukan</span><span>🎯</span></div>
           <div id="kpiTarget" class="mt-2 text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">Rp 0</div>
           <div id="kpiOccupied" class="mt-1 text-xs text-slate-500 dark:text-slate-400">0/0 kamar terisi</div>
         </div>
-
         <div class="bg-white dark:bg-slate-900 border border-emerald-200/80 dark:border-emerald-900/70 rounded-2xl p-4 shadow-xs">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-emerald-700 dark:text-emerald-400">Sudah Masuk</span>
-            <span class="text-base">💰</span>
-          </div>
+          <div class="flex items-center justify-between"><span class="text-xs font-medium text-emerald-700 dark:text-emerald-400">Sudah Masuk</span><span>💰</span></div>
           <div id="kpiCollected" class="mt-2 text-xl sm:text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">Rp 0</div>
           <div id="kpiRemaining" class="mt-1 text-xs text-slate-500 dark:text-slate-400">Kurang: Rp 0</div>
         </div>
-
         <div class="bg-white dark:bg-slate-900 border border-rose-200/80 dark:border-rose-900/70 rounded-2xl p-4 shadow-xs">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-rose-700 dark:text-rose-400">Pengeluaran Kos</span>
-            <span class="text-base">🧾</span>
-          </div>
+          <div class="flex items-center justify-between"><span class="text-xs font-medium text-rose-700 dark:text-rose-400">Pengeluaran Kos</span><span>🧾</span></div>
           <div id="kpiExpense" class="mt-2 text-xl sm:text-2xl font-extrabold text-rose-600 dark:text-rose-400 tabular-nums">Rp 0</div>
           <div id="kpiExpenseCount" class="mt-1 text-xs text-slate-500 dark:text-slate-400">0 item bulan ini</div>
         </div>
-
         <div class="bg-slate-900 dark:bg-slate-800/90 border border-slate-800 dark:border-slate-700 rounded-2xl p-4 text-white shadow-xs">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-300">Laba Bersih</span>
-            <span class="text-base">📈</span>
-          </div>
+          <div class="flex items-center justify-between"><span class="text-xs font-medium text-slate-300">Laba Bersih</span><span>📈</span></div>
           <div id="kpiNet" class="mt-2 text-xl sm:text-2xl font-extrabold text-emerald-400 tabular-nums">Rp 0</div>
           <div id="kpiPropSubtitle" class="mt-1 text-xs text-slate-400 truncate">Kost • Bulan</div>
         </div>
       </div>
 
-      <!-- FILTER BAR & SEARCH -->
       <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div id="statusFilters" class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0"></div>
-
         <div class="flex items-center gap-2">
           <div class="relative flex-1 md:w-60">
             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔍</span>
-            <input type="text" id="searchInput" oninput="renderMonthly()" placeholder="Cari kamar / nama..."
-              class="w-full pl-8 pr-3 py-1.5 text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <input type="text" id="searchInput" oninput="renderMonthly()" placeholder="Cari kamar / nama / asal..." class="w-full pl-8 pr-3 py-1.5 text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
-          <button onclick="openAddRoomModal()"
-            class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 whitespace-nowrap transition cursor-pointer">
-            + Kamar
-          </button>
+          <button onclick="openAddRoomModal()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 whitespace-nowrap transition cursor-pointer">+ Kamar</button>
         </div>
       </div>
 
-      <!-- ROOMS GRID -->
       <div id="roomsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
 
-      <!-- EXPENSES SECTION -->
       <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <span>🧾</span> Rincian Pengeluaran Listrik, WiFi & Operasional
-            </h2>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">🧾 Rincian Pengeluaran Listrik, WiFi & Operasional</h2>
             <p class="text-xs text-slate-500 dark:text-slate-400">Catat token listrik, tagihan WiFi, air, kebersihan, atau perbaikan kos bulan ini.</p>
           </div>
-          <button onclick="openExpenseModal()"
-            class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-xs transition cursor-pointer">
-            + Tambah Pengeluaran
-          </button>
+          <button onclick="openExpenseModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-xs transition cursor-pointer">+ Tambah Pengeluaran</button>
         </div>
-
         <div id="expensesList" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
       </div>
     </section>
 
-    <!-- VIEW 2: ANNUAL REPORT -->
+    <!-- VIEW 2: DATABASE PENGHUNI (AKTIF & ALUMNI) -->
+    <section id="view-database" class="hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 id="dbTitle" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">👥 Database Penghuni Kos</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Daftar penghuni aktif dan riwayat alumni yang pernah ngekos beserta arsip e-KTP.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="text" id="dbSearchInput" oninput="renderDatabase()" placeholder="Cari nama / asal / alamat..." class="px-3 py-1.5 text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <button onclick="openAddAlumniModal()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 dark:bg-emerald-600 text-white whitespace-nowrap cursor-pointer">+ Input Alumni</button>
+          </div>
+        </div>
+
+        <div class="flex gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+          <button onclick="setDbTab('active')" id="dbTabActive" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white cursor-pointer">Penghuni Aktif</button>
+          <button onclick="setDbTab('alumni')" id="dbTabAlumni" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer">Riwayat / Pernah Ngekos</button>
+        </div>
+
+        <div id="databaseList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: ANNUAL -->
     <section id="view-annual" class="hidden space-y-4">
       <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
             <h2 id="annualTitle" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Rekap Tahunan</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Ringkasan pemasukan, pengeluaran, dan laba bersih per bulan dalam satu tahun.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Ringkasan pemasukan, pengeluaran, dan laba bersih per bulan.</p>
           </div>
-          <select id="annualYearSelect" onchange="renderAnnual()"
-            class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100">
-          </select>
+          <select id="annualYearSelect" onchange="renderAnnual()" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100"></select>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
@@ -230,11 +189,11 @@
       </div>
     </section>
 
-    <!-- VIEW 3: MULTI-YEAR SUMMARY -->
+    <!-- VIEW 4: MULTI-YEAR -->
     <section id="view-multiyear" class="hidden space-y-4">
       <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5">
         <div class="mb-4">
-          <h2 id="multiYearTitle" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Ringkasan Multi-Tahun (2022–2026+)</h2>
+          <h2 id="multiYearTitle" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Ringkasan Multi-Tahun</h2>
           <p class="text-xs text-slate-500 dark:text-slate-400">Akumulasi kinerja keuangan kos dari awal pencatatan hingga tahun berjalan.</p>
         </div>
         <div class="overflow-x-auto">
@@ -253,215 +212,363 @@
         </div>
       </div>
     </section>
-
   </main>
+
+  <!-- MODAL: TENANT PROFILE POPUP -->
+  <div id="tenantProfileModal" onclick="if(event.target === this) closeModal('tenantProfileModal')" class="fixed inset-0 z-50 hidden bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
+        <div class="flex items-center gap-3">
+          <div id="profileRoomBadge" class="w-11 h-11 rounded-2xl bg-emerald-600 text-white font-extrabold text-base flex items-center justify-center shrink-0">01</div>
+          <div>
+            <span id="profilePropName" class="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Kost</span>
+            <h3 id="profileFullName" class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white leading-snug">Nama Lengkap</h3>
+          </div>
+        </div>
+        <button onclick="closeModal('tenantProfileModal')" class="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg cursor-pointer">✕</button>
+      </div>
+
+      <div class="space-y-2 text-xs sm:text-sm">
+        <div class="flex justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+          <span class="text-slate-500 dark:text-slate-400">📱 No. WA</span>
+          <span id="profilePhone" class="font-bold">-</span>
+        </div>
+        <div class="flex justify-between gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+          <span class="text-slate-500 dark:text-slate-400 shrink-0">📍 Daerah Asal</span>
+          <span id="profileOrigin" class="font-bold text-right">-</span>
+        </div>
+        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 space-y-1">
+          <span class="text-slate-500 dark:text-slate-400 text-xs">🏠 Alamat Lengkap e-KTP</span>
+          <div id="profileAddress" class="font-semibold text-xs leading-relaxed">-</div>
+        </div>
+        <div class="flex justify-between gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+          <span class="text-slate-500 dark:text-slate-400 shrink-0">🏢 Kerja / Kuliah</span>
+          <span id="profileOccupation" class="font-bold text-right">-</span>
+        </div>
+        <div class="flex justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+          <span class="text-slate-500 dark:text-slate-400">📅 Mulai Ngekos</span>
+          <span id="profileStartDate" class="font-bold">-</span>
+        </div>
+        <div class="flex justify-between p-3 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/70">
+          <span class="text-emerald-800 dark:text-emerald-300 font-semibold">⏳ Lama Ngekos</span>
+          <span id="profileDuration" class="font-extrabold text-emerald-700 dark:text-emerald-300 text-right">-</span>
+        </div>
+        <div id="profileHistoryBox" class="hidden p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/60 text-xs space-y-1">
+          <span class="font-bold text-amber-800 dark:text-amber-300">🔄 Riwayat Pindah Kamar:</span>
+          <div id="profileHistoryText" class="text-slate-700 dark:text-slate-300"></div>
+        </div>
+        <div id="profileKtpBox" class="hidden pt-1">
+          <a id="profileKtpLink" href="#" target="_blank" class="block w-full text-center py-2.5 rounded-xl text-xs font-bold bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800/70">
+            🪪 Lihat Arsip Foto e-KTP
+          </a>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+        <button id="profileMoveBtn" onclick="" class="py-2 px-3 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/70 cursor-pointer">🔄 Pindah Kamar</button>
+        <button id="profileMoveOutBtn" onclick="" class="py-2 px-3 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/70 cursor-pointer">🚪 Keluar Kos</button>
+        <button id="profileEditBtn" onclick="" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/70 cursor-pointer">✏️ Edit / Scan e-KTP</button>
+        <button onclick="closeModal('tenantProfileModal')" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-900 dark:bg-slate-700 text-white cursor-pointer">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PINDAH KAMAR -->
+  <div id="moveRoomModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <h3 class="text-base font-bold text-slate-900 dark:text-white">🔄 Pindah Kamar Penghuni</h3>
+        <button onclick="closeModal('moveRoomModal')" class="text-slate-400 hover:text-slate-600 text-lg cursor-pointer">✕</button>
+      </div>
+      <div class="space-y-3 text-xs sm:text-sm">
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs">
+          <div id="moveRoomTenantLabel" class="font-bold text-slate-900 dark:text-white"></div>
+          <div id="moveRoomFromLabel" class="text-slate-500"></div>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Pilih Kamar Tujuan (Kosong)</label>
+          <select id="moveTargetRoomSelect" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></select>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Tanggal Pindah Kamar</label>
+          <input type="date" id="moveRoomDateInput" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Catatan (Opsional)</label>
+          <input type="text" id="moveRoomNoteInput" placeholder="Misal: Ingin kamar yang lebih tenang" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+        <button onclick="closeModal('moveRoomModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 cursor-pointer">Batal</button>
+        <button onclick="confirmMoveRoom()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white cursor-pointer">Konfirmasi Pindah</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: KELUAR KOS -->
+  <div id="moveOutModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <h3 class="text-base font-bold text-slate-900 dark:text-white">🚪 Konfirmasi Keluar Kos</h3>
+        <button onclick="closeModal('moveOutModal')" class="text-slate-400 hover:text-slate-600 text-lg cursor-pointer">✕</button>
+      </div>
+      <div class="space-y-3 text-xs sm:text-sm">
+        <p id="moveOutInfo" class="text-slate-600 dark:text-slate-300"></p>
+        <div>
+          <label class="block font-semibold mb-1">Tanggal Keluar Kos</label>
+          <input type="date" id="moveOutDateInput" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Alasan / Catatan Keluar (Opsional)</label>
+          <input type="text" id="moveOutReasonInput" placeholder="Misal: Lulus kuliah / pindah kerja" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+        <button onclick="closeModal('moveOutModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 cursor-pointer">Batal</button>
+        <button onclick="confirmMoveOut()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer">Pindahkan ke Alumni</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: INPUT ALUMNI MANUAL -->
+  <div id="alumniModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <h3 class="text-base font-bold text-slate-900 dark:text-white">+ Input Riwayat Penghuni Lama</h3>
+        <button onclick="closeModal('alumniModal')" class="text-slate-400 hover:text-slate-600 text-lg cursor-pointer">✕</button>
+      </div>
+      <div class="grid grid-cols-2 gap-3 text-xs sm:text-sm">
+        <div class="col-span-2">
+          <label class="block font-semibold mb-1">Nama Lengkap</label>
+          <input type="text" id="alumName" placeholder="Mas ..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Bekas Kamar</label>
+          <input type="text" id="alumRoom" placeholder="Kamar 01" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">No. WA</label>
+          <input type="text" id="alumPhone" placeholder="08..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Tgl Masuk</label>
+          <input type="date" id="alumStart" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Tgl Keluar</label>
+          <input type="date" id="alumEnd" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        </div>
+        <div class="col-span-2">
+          <label class="block font-semibold mb-1">Daerah Asal / Alamat</label>
+          <input type="text" id="alumOrigin" placeholder="Kendal / Demak / Pati" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        </div>
+        <div class="col-span-2">
+          <label class="block font-semibold mb-1">Catatan</label>
+          <input type="text" id="alumReason" placeholder="Alasan keluar..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+        <button onclick="closeModal('alumniModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 cursor-pointer">Batal</button>
+        <button onclick="saveManualAlumni()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white cursor-pointer">Simpan ke Alumni</button>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL: PROPERTY ADD / EDIT -->
   <div id="propertyModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-        <h3 id="propModalTitle" class="text-base font-bold text-slate-900 dark:text-white">🏡 Tambah Lokasi Kos Baru</h3>
-        <button onclick="closeModal('propertyModal')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg cursor-pointer">✕</button>
+        <h3 id="propModalTitle" class="text-base font-bold text-slate-900 dark:text-white">🏡 Tambah Lokasi Kos</h3>
+        <button onclick="closeModal('propertyModal')" class="text-slate-400 hover:text-slate-600 text-lg cursor-pointer">✕</button>
       </div>
-
       <div class="space-y-3 text-xs sm:text-sm">
         <div>
-          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Nama Singkat (di Tab)</label>
-          <input type="text" id="propShortNameInput" placeholder="Misal: Kost Bu Siti"
-            class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100" />
+          <label class="block font-semibold mb-1">Nama Singkat (di Tab)</label>
+          <input type="text" id="propShortNameInput" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
         </div>
         <div>
-          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Nama Lengkap Kos</label>
-          <input type="text" id="propFullNameInput" placeholder="Misal: Kost Bu Siti Ngaliyan"
-            class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100" />
+          <label class="block font-semibold mb-1">Nama Lengkap Kos</label>
+          <input type="text" id="propFullNameInput" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
         </div>
         <div>
-          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Alamat / Keterangan</label>
-          <input type="text" id="propSubtitleInput" placeholder="Misal: Ngaliyan, Kota Semarang"
-            class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100" />
+          <label class="block font-semibold mb-1">Alamat / Keterangan</label>
+          <input type="text" id="propSubtitleInput" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
         </div>
         <div id="newPropInitialRoomsGroup" class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Jumlah Kamar Awal</label>
-            <input type="number" id="propRoomCountInput" value="5" min="1" max="50"
-              class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 tabular-nums" />
+            <label class="block font-semibold mb-1">Jumlah Kamar</label>
+            <input type="number" id="propRoomCountInput" value="5" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
           </div>
           <div>
-            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Tarif Dasar Default (Rp)</label>
-            <input type="number" id="propDefaultRateInput" value="500000"
-              class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 tabular-nums" />
+            <label class="block font-semibold mb-1">Tarif Default (Rp)</label>
+            <input type="number" id="propDefaultRateInput" value="500000" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
           </div>
         </div>
       </div>
-
       <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
-        <button id="deletePropBtn" onclick="deleteCurrentProperty()" class="hidden px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 cursor-pointer">
-          Hapus Kos Ini
-        </button>
+        <button id="deletePropBtn" onclick="deleteCurrentProperty()" class="hidden px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 cursor-pointer">Hapus Kos</button>
         <div class="flex gap-2 ml-auto">
-          <button onclick="closeModal('propertyModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer">Batal</button>
-          <button onclick="savePropertyModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">Simpan Kos</button>
+          <button onclick="closeModal('propertyModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 cursor-pointer">Batal</button>
+          <button onclick="savePropertyModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white cursor-pointer">Simpan</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: PAYMENT / EDIT STATUS -->
+  <!-- MODAL: PAYMENT -->
   <div id="paymentModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
         <div>
           <h3 id="payModalTitle" class="text-base font-bold text-slate-900 dark:text-white">Update Pembayaran</h3>
-          <p id="payModalSubtitle" class="text-xs text-slate-500 dark:text-slate-400">Penghuni</p>
+          <p id="payModalSubtitle" class="text-xs text-slate-500">Penghuni</p>
         </div>
-        <button onclick="closeModal('paymentModal')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg cursor-pointer">✕</button>
+        <button onclick="closeModal('paymentModal')" class="text-slate-400 hover:text-slate-600 text-lg cursor-pointer">✕</button>
       </div>
-
       <div class="space-y-3 text-xs sm:text-sm">
         <div>
-          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Status Pembayaran</label>
-          <select id="payStatusInput" onchange="onPayStatusChange()"
-            class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100">
+          <label class="block font-semibold mb-1">Status Pembayaran</label>
+          <select id="payStatusInput" onchange="onPayStatusChange()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
             <option value="paid">✅ Lunas</option>
             <option value="partial">⏳ Sebagian (Cicil / DP)</option>
             <option value="unpaid">❌ Belum Bayar</option>
             <option value="empty">🚪 Kamar Kosong</option>
           </select>
         </div>
-
         <div id="payAmountGroup">
-          <div class="flex items-center justify-between mb-1">
-            <label class="font-semibold text-slate-700 dark:text-slate-300">Nominal Dibayar (Rp)</label>
-            <button type="button" onclick="fillFullPayAmount()" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer">
-              Isi Penuh (<span id="payFullHint">Rp 0</span>)
-            </button>
+          <div class="flex justify-between mb-1">
+            <label class="font-semibold">Nominal Dibayar (Rp)</label>
+            <button type="button" onclick="fillFullPayAmount()" class="text-xs font-semibold text-emerald-600 hover:underline cursor-pointer">Isi Penuh (<span id="payFullHint">Rp 0</span>)</button>
           </div>
-          <input type="number" id="payAmountInput"
-            class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 tabular-nums" />
+          <input type="number" id="payAmountInput" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 tabular-nums" />
         </div>
-
         <div id="payDateGroup">
-          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Tanggal Bayar</label>
-          <input type="date" id="payDateInput"
-            class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100" />
+          <label class="block font-semibold mb-1">Tanggal Bayar</label>
+          <input type="date" id="payDateInput" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
         </div>
-
         <div>
-          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Catatan (Opsional)</label>
-          <input type="text" id="payNoteInput" placeholder="Misal: Transfer BCA / DP tahap 1..."
-            class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100" />
+          <label class="block font-semibold mb-1">Catatan (Opsional)</label>
+          <input type="text" id="payNoteInput" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
         </div>
       </div>
-
       <div class="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-        <button onclick="closeModal('paymentModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer">Batal</button>
-        <button onclick="savePayment()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">Simpan Pembayaran</button>
+        <button onclick="closeModal('paymentModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 cursor-pointer">Batal</button>
+        <button onclick="savePayment()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white cursor-pointer">Simpan</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: ROOM SETTINGS & FACILITIES -->
+  <!-- MODAL: ROOM SETTINGS + E-KTP AUTO-SCAN -->
   <div id="roomModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-        <h3 id="roomModalTitle" class="text-base font-bold text-slate-900 dark:text-white">Pengaturan Kamar</h3>
-        <button onclick="closeModal('roomModal')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg cursor-pointer">✕</button>
+        <h3 id="roomModalTitle" class="text-base font-bold text-slate-900 dark:text-white">Pengaturan & Profil Penghuni</h3>
+        <button onclick="closeModal('roomModal')" class="text-slate-400 hover:text-slate-600 text-lg cursor-pointer">✕</button>
+      </div>
+
+      <!-- KOTAK UPLOAD & SCAN E-KTP -->
+      <div class="p-3.5 rounded-xl bg-sky-50/80 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800/70 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold text-sky-900 dark:text-sky-300">🪪 Upload & Auto-Scan e-KTP</div>
+            <div class="text-[11px] text-sky-700 dark:text-sky-400">Otomatis mengisi Nama ("Mas ...") & Alamat, lalu simpan ke Google Drive.</div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white cursor-pointer">
+            📷 Pilih / Foto e-KTP
+            <input type="file" id="ktpFileInput" accept="image/*" onchange="handleKtpUpload(event)" class="hidden" />
+          </label>
+          <span id="ktpScanStatus" class="text-[11px] font-medium text-sky-800 dark:text-sky-300"></span>
+        </div>
+        <input type="hidden" id="roomKtpUrlInput" />
+        <div id="ktpSavedLinkWrap" class="hidden text-[11px]">
+          <a id="ktpSavedLink" href="#" target="_blank" class="text-sky-700 dark:text-sky-300 font-bold underline">✅ Foto e-KTP tersimpan di Drive (Klik untuk lihat)</a>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
         <div>
-          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Nama Kamar</label>
-          <input type="text" id="roomNameInput"
-            class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100" />
+          <label class="block font-semibold mb-1">Nama Kamar</label>
+          <input type="text" id="roomNameInput" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
         </div>
         <div>
-          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Tgl Jatuh Tempo (01-31)</label>
-          <input type="text" id="roomDueInput" maxlength="2" placeholder="05"
-            class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100" />
-        </div>
-        <div>
-          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Nama Penghuni</label>
-          <input type="text" id="roomTenantInput" placeholder="Kosongkan jika belum ada"
-            class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100" />
-        </div>
-        <div>
-          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">No. HP / WhatsApp</label>
-          <input type="text" id="roomPhoneInput" placeholder="08..."
-            class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100" />
+          <label class="block font-semibold mb-1">Tgl Jatuh Tempo (01-31)</label>
+          <input type="text" id="roomDueInput" maxlength="2" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
         </div>
         <div class="sm:col-span-2">
-          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Tarif Sewa Dasar Kamar (Rp / Bulan)</label>
-          <input type="number" id="roomRateInput"
-            class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 tabular-nums" />
+          <label class="block font-semibold mb-1">Nama Lengkap Penghuni</label>
+          <input type="text" id="roomTenantInput" placeholder="Mas ..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">No. HP / WhatsApp</label>
+          <input type="text" id="roomPhoneInput" placeholder="08..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Tanggal Mulai Ngekos</label>
+          <input type="date" id="roomStartDateInput" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Daerah Asal</label>
+          <input type="text" id="roomOriginInput" placeholder="Kendal / Pati / Demak" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Lokasi Kerja / Kuliah</label>
+          <input type="text" id="roomOccupationInput" placeholder="PT Lesso / UIN Walisongo" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block font-semibold mb-1">Alamat Lengkap (sesuai e-KTP)</label>
+          <textarea id="roomAddressInput" rows="2" placeholder="Desa/Kel, RT/RW, Kec, Kab/Kota" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></textarea>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block font-semibold mb-1">Tarif Sewa Dasar Kamar (Rp / Bulan)</label>
+          <input type="number" id="roomRateInput" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 tabular-nums" />
         </div>
       </div>
 
       <div class="space-y-2">
-        <div class="flex items-center justify-between">
-          <label class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Fasilitas Tambahan Berbayar</label>
-          <button type="button" onclick="closeModal('roomModal'); openFacilityModal();" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">
-            + Kelola Daftar Fasilitas
-          </button>
-        </div>
+        <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Fasilitas Tambahan Berbayar</label>
         <div id="roomFacilitiesCheckboxes" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
       </div>
 
-      <div class="bg-amber-50/80 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 rounded-xl p-3 space-y-1.5">
-        <label class="block text-xs font-bold text-amber-800 dark:text-amber-300">Penerapan Tarif & Fasilitas:</label>
-        <label class="flex items-start gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
+      <div class="bg-amber-50/80 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 rounded-xl p-3 space-y-1.5 text-xs">
+        <label class="flex items-start gap-2 cursor-pointer">
           <input type="radio" name="rateApplyScope" value="future" checked class="mt-0.5 accent-emerald-600" />
-          <span><strong>Mulai bulan aktif & seterusnya</strong> (riwayat bulan sebelumnya tetap aman tidak berubah)</span>
+          <span><strong>Mulai bulan aktif & seterusnya</strong></span>
         </label>
-        <label class="flex items-start gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
+        <label class="flex items-start gap-2 cursor-pointer">
           <input type="radio" name="rateApplyScope" value="current_only" class="mt-0.5 accent-emerald-600" />
-          <span>Hanya berlaku untuk bulan aktif saat ini saja</span>
+          <span>Hanya berlaku bulan aktif saat ini saja</span>
         </label>
       </div>
 
-      <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
-        <button id="deleteRoomBtn" onclick="deleteCurrentRoom()" class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 cursor-pointer">
-          Hapus Kamar
-        </button>
-        <div class="flex gap-2">
-          <button onclick="closeModal('roomModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer">Batal</button>
-          <button onclick="saveRoomSettings()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">Simpan Perubahan</button>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+        <button id="deleteRoomBtn" onclick="deleteCurrentRoom()" class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer">Hapus Kamar</button>
+        <div class="flex gap-2 ml-auto">
+          <button onclick="closeModal('roomModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 cursor-pointer">Batal</button>
+          <button onclick="saveRoomSettings()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white cursor-pointer">Simpan Perubahan</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: FACILITY & TARIFF CATALOG -->
+  <!-- MODAL: FACILITY -->
   <div id="facilityModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-5 shadow-xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-        <div>
-          <h3 class="text-base font-bold text-slate-900 dark:text-white">⚡ Katalog Fasilitas Berbayar & Tarif</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Ubah harga atau tambah fasilitas baru (AC, Kulkas Mini, Parkir, dll).</p>
-        </div>
-        <button onclick="closeModal('facilityModal')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg cursor-pointer">✕</button>
+        <h3 class="text-base font-bold text-slate-900 dark:text-white">⚡ Katalog Fasilitas Berbayar</h3>
+        <button onclick="closeModal('facilityModal')" class="text-slate-400 hover:text-slate-600 text-lg cursor-pointer">✕</button>
       </div>
-
       <div id="facilityCatalogList" class="space-y-2"></div>
-
-      <div class="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl p-3.5 space-y-2.5">
-        <div class="text-xs font-bold text-slate-700 dark:text-slate-200">+ Tambah Jenis Fasilitas Baru</div>
+      <div class="bg-slate-50 dark:bg-slate-800/70 rounded-xl p-3.5 space-y-2.5">
         <div class="grid grid-cols-12 gap-2">
-          <input type="text" id="newFacIcon" value="🔌" maxlength="4"
-            class="col-span-2 px-2 py-1.5 text-center rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
-          <input type="text" id="newFacName" placeholder="Nama (misal: Kulkas Mini)"
-            class="col-span-6 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-slate-800 dark:text-slate-100" />
-          <input type="number" id="newFacPrice" placeholder="Tarif (Rp)"
-            class="col-span-4 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-slate-800 dark:text-slate-100 tabular-nums" />
+          <input type="text" id="newFacIcon" value="🔌" maxlength="4" class="col-span-2 px-2 py-1.5 text-center rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+          <input type="text" id="newFacName" placeholder="Nama fasilitas" class="col-span-6 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+          <input type="number" id="newFacPrice" placeholder="Tarif (Rp)" class="col-span-4 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs tabular-nums" />
         </div>
-        <button onclick="addFacilityCatalogItem()"
-          class="w-full py-2 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition cursor-pointer">
-          Tambahkan ke Katalog Fasilitas
-        </button>
+        <button onclick="addFacilityCatalogItem()" class="w-full py-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white cursor-pointer">Tambahkan</button>
       </div>
-
-      <div class="flex justify-end pt-2 border-t border-slate-100 dark:border-slate-800">
-        <button onclick="closeModal('facilityModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 dark:bg-emerald-600 text-white cursor-pointer">Selesai</button>
-      </div>
+      <div class="flex justify-end"><button onclick="closeModal('facilityModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 dark:bg-emerald-600 text-white cursor-pointer">Selesai</button></div>
     </div>
   </div>
 
@@ -469,125 +576,61 @@
   <div id="expenseModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-        <h3 id="expModalTitle" class="text-base font-bold text-slate-900 dark:text-white">Catat Pengeluaran Kos</h3>
-        <button onclick="closeModal('expenseModal')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg cursor-pointer">✕</button>
+        <h3 id="expModalTitle" class="text-base font-bold text-slate-900 dark:text-white">Catat Pengeluaran</h3>
+        <button onclick="closeModal('expenseModal')" class="text-slate-400 hover:text-slate-600 text-lg cursor-pointer">✕</button>
       </div>
-
       <div class="space-y-3 text-xs sm:text-sm">
-        <div>
-          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Kategori</label>
-          <select id="expCategoryInput"
-            class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100">
-            <option value="Listrik (Token/PLN)">⚡ Listrik (Token/PLN)</option>
-            <option value="Wifi / Internet">🌐 Wifi / Internet</option>
-            <option value="Air / PDAM / Sumur">💧 Air / PDAM / Sumur</option>
-            <option value="Kebersihan & Sampah">🧹 Kebersihan & Sampah</option>
-            <option value="Perbaikan & Perawatan">🛠️ Perbaikan & Perawatan</option>
-            <option value="Operasional Lainnya">📦 Operasional Lainnya</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Nominal (Rp)</label>
-          <input type="number" id="expAmountInput" placeholder="250000"
-            class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 tabular-nums" />
-        </div>
-
-        <div>
-          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Tanggal</label>
-          <input type="date" id="expDateInput"
-            class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100" />
-        </div>
-
-        <div>
-          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Keterangan</label>
-          <input type="text" id="expNoteInput" placeholder="Misal: Token listrik utama / WiFi Comet"
-            class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100" />
-        </div>
+        <select id="expCategoryInput" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <option value="Listrik (Token/PLN)">⚡ Listrik (Token/PLN)</option>
+          <option value="Wifi / Internet">🌐 Wifi / Internet</option>
+          <option value="Air / PDAM / Sumur">💧 Air / PDAM / Sumur</option>
+          <option value="Kebersihan & Sampah">🧹 Kebersihan & Sampah</option>
+          <option value="Perbaikan & Perawatan">🛠️ Perbaikan & Perawatan</option>
+          <option value="Operasional Lainnya">📦 Operasional Lainnya</option>
+        </select>
+        <input type="number" id="expAmountInput" placeholder="Nominal (Rp)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 tabular-nums" />
+        <input type="date" id="expDateInput" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        <input type="text" id="expNoteInput" placeholder="Keterangan" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
       </div>
-
-      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-        <button onclick="closeModal('expenseModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer">Batal</button>
-        <button onclick="saveExpense()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer">Simpan Pengeluaran</button>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('expenseModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 cursor-pointer">Batal</button>
+        <button onclick="saveExpense()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 text-white cursor-pointer">Simpan</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: GOOGLE SHEETS SYNC & BACKUP -->
+  <!-- MODAL: SYNC & BACKUP -->
   <div id="syncModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-5 shadow-xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-        <div>
-          <h3 class="text-base font-bold text-slate-900 dark:text-white">📊 Sinkronisasi 2-Arah Google Sheets & Backup</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Semua editan di HP, PC, maupun Google Sheets otomatis menyatu.</p>
-        </div>
-        <button onclick="closeModal('syncModal')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg cursor-pointer">✕</button>
+        <h3 class="text-base font-bold text-slate-900 dark:text-white">📊 Sinkronisasi Google Sheets & Backup</h3>
+        <button onclick="closeModal('syncModal')" class="text-slate-400 hover:text-slate-600 text-lg cursor-pointer">✕</button>
       </div>
-
       <div class="bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/70 rounded-xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-emerald-900 dark:text-emerald-300">URL Web App Google Apps Script</span>
-          <span id="lastSyncInfo" class="text-[11px] text-emerald-700 dark:text-emerald-400">Terhubung</span>
-        </div>
-
-        <div class="space-y-2 text-xs">
-          <input type="text" id="gsheetUrlInput"
-            class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-mono text-[11px]" />
-          <p class="text-[11px] text-slate-500 dark:text-slate-400">
-            Sudah tertanam otomatis. Setiap perubahan di aplikasi langsung ditulis ke Google Sheets, dan editan manual di Google Sheets langsung terbaca saat aplikasi dibuka.
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-          <button onclick="saveUrlAndPushToSheet()"
-            class="py-2 px-3 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
-            ⬆️ Kirim Data Ini ke GSheet
-          </button>
-          <button onclick="saveUrlAndPullFromSheet()"
-            class="py-2 px-3 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600 text-white transition cursor-pointer">
-            ⬇️ Tarik Data Terbaru GSheet
-          </button>
+        <input type="text" id="gsheetUrlInput" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono text-[11px]" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button onclick="saveUrlAndPushToSheet()" class="py-2 px-3 rounded-xl text-xs font-semibold bg-emerald-600 text-white cursor-pointer">⬆️ Kirim Data ke GSheet</button>
+          <button onclick="saveUrlAndPullFromSheet()" class="py-2 px-3 rounded-xl text-xs font-semibold bg-slate-900 dark:bg-slate-700 text-white cursor-pointer">⬇️ Tarik Data GSheet</button>
         </div>
       </div>
-
-      <div class="space-y-2.5 pt-1">
-        <div class="text-xs font-bold text-slate-700 dark:text-slate-300">Backup Lokal & Export</div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <button onclick="downloadJSONBackup()"
-            class="py-2 px-3 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 cursor-pointer">
-            📥 Download JSON
-          </button>
-          <label class="py-2 px-3 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-center cursor-pointer">
-            📤 Restore JSON
-            <input type="file" accept=".json" onchange="restoreJSONBackup(event)" class="hidden" />
-          </label>
-          <button onclick="exportCSV()"
-            class="py-2 px-3 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 cursor-pointer">
-            📊 Export CSV
-          </button>
-        </div>
+      <div class="grid grid-cols-3 gap-2">
+        <button onclick="downloadJSONBackup()" class="py-2 px-3 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 cursor-pointer">📥 Download JSON</button>
+        <label class="py-2 px-3 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-center cursor-pointer">📤 Restore JSON<input type="file" accept=".json" onchange="restoreJSONBackup(event)" class="hidden" /></label>
+        <button onclick="exportCSV()" class="py-2 px-3 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 cursor-pointer">📊 Export CSV</button>
       </div>
-
-      <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
-        <button onclick="resetToDefaultSeed()" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">
-          Reset ke Data Awal
-        </button>
-        <button onclick="closeModal('syncModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 cursor-pointer">Tutup</button>
+      <div class="flex justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
+        <button onclick="resetToDefaultSeed()" class="text-xs font-semibold text-rose-600 cursor-pointer">Reset Data Awal</button>
+        <button onclick="closeModal('syncModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-200 dark:bg-slate-800 cursor-pointer">Tutup</button>
       </div>
     </div>
   </div>
 
-  <!-- TOAST NOTIFICATION -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 dark:bg-slate-800 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg border border-slate-700"></div>
 
   <script>
-    // ==========================================
-    // 1. STORAGE KEYS & EMBEDDED GSHEET ENDPOINT
-    // ==========================================
     const STORAGE_KEY = 'rekap_kos_oemfam_v4';
     const GSHEET_URL_KEY = 'rekap_kos_oemfam_gsheet_url_v2';
     const THEME_KEY = 'rekap_kos_oemfam_theme_v1';
-
     const DEFAULT_GSHEET_URL = 'https://script.google.com/macros/s/AKfycbx7C9bAVC5wxsI5aEKMoAGC_ZT3bccuQGkBmb7mMp143amPeoHuQtyAeWWShKhJ9lH-/exec';
 
     const DEFAULT_FACILITIES = [
@@ -597,172 +640,49 @@
 
     function buildSeedData() {
       const wahabRooms = [
-        { id: 1, name: "Kamar 01", dueDay: "05", defaultRate: 500000, facilities: [], tenant: "Mas Afif Awaludin", phone: "081575821106" },
-        { id: 2, name: "Kamar 02", dueDay: "01", defaultRate: 500000, facilities: [], tenant: "", phone: "" },
-        { id: 3, name: "Kamar 03", dueDay: "05", defaultRate: 500000, facilities: [], tenant: "Mas Muhammad Rizky Pambudi", phone: "081944053287" },
-        { id: 4, name: "Kamar 04", dueDay: "05", defaultRate: 500000, facilities: [], tenant: "", phone: "" },
-        { id: 5, name: "Kamar 05", dueDay: "15", defaultRate: 500000, facilities: [], tenant: "Pak Handi Trismawan", phone: "085707662423" },
-        { id: 6, name: "Kamar 06", dueDay: "05", defaultRate: 500000, facilities: [], tenant: "Mas Rizky Syaputra", phone: "087842102567" },
-        { id: 7, name: "Kamar 07", dueDay: "29", defaultRate: 500000, facilities: [], tenant: "Mas Triadi Pamungkas", phone: "08882669094" },
-        { id: 8, name: "Kamar 08", dueDay: "01", defaultRate: 500000, facilities: [], tenant: "Mas Farid Bagus Julianto", phone: "081231616695" },
-        { id: 9, name: "Kamar 09", dueDay: "15", defaultRate: 500000, facilities: [], tenant: "Mas Adit Kurnia Styawan", phone: "085747108216" }
+        { id: 1, name: "Kamar 01", dueDay: "05", defaultRate: 500000, facilities: [], tenant: "Mas Afif Awaludin", phone: "081575821106", origin: "", address: "", occupation: "", startDate: "", ktpUrl: "", history: [] },
+        { id: 2, name: "Kamar 02", dueDay: "01", defaultRate: 500000, facilities: [], tenant: "", phone: "", origin: "", address: "", occupation: "", startDate: "", ktpUrl: "", history: [] },
+        { id: 3, name: "Kamar 03", dueDay: "05", defaultRate: 500000, facilities: [], tenant: "Mas Muhammad Rizky Pambudi", phone: "081944053287", origin: "", address: "", occupation: "", startDate: "", ktpUrl: "", history: [] },
+        { id: 4, name: "Kamar 04", dueDay: "05", defaultRate: 500000, facilities: [], tenant: "", phone: "", origin: "", address: "", occupation: "", startDate: "", ktpUrl: "", history: [] },
+        { id: 5, name: "Kamar 05", dueDay: "15", defaultRate: 500000, facilities: [], tenant: "Pak Handi Trismawan", phone: "085707662423", origin: "", address: "", occupation: "", startDate: "", ktpUrl: "", history: [] },
+        { id: 6, name: "Kamar 06", dueDay: "05", defaultRate: 500000, facilities: [], tenant: "Mas Rizky Syaputra", phone: "087842102567", origin: "", address: "", occupation: "", startDate: "", ktpUrl: "", history: [] },
+        { id: 7, name: "Kamar 07", dueDay: "29", defaultRate: 500000, facilities: [], tenant: "Mas Triadi Pamungkas", phone: "08882669094", origin: "", address: "", occupation: "", startDate: "", ktpUrl: "", history: [] },
+        { id: 8, name: "Kamar 08", dueDay: "01", defaultRate: 500000, facilities: [], tenant: "Mas Farid Bagus Julianto", phone: "081231616695", origin: "", address: "", occupation: "", startDate: "", ktpUrl: "", history: [] },
+        { id: 9, name: "Kamar 09", dueDay: "15", defaultRate: 500000, facilities: [], tenant: "Mas Adit Kurnia Styawan", phone: "085747108216", origin: "", address: "", occupation: "", startDate: "", ktpUrl: "", history: [] }
       ];
-
       const muhidinRooms = [
-        { id: 1, name: "Kamar 01", dueDay: "01", defaultRate: 500000, facilities: [], tenant: "Mas Labieb Al Taqiy Putra Khudzri", phone: "0895350697733" },
-        { id: 2, name: "Kamar 02", dueDay: "01", defaultRate: 500000, facilities: [], tenant: "Mas Ahmad Afgiansyah Shahdani Putra", phone: "0895335019654" },
-        { id: 3, name: "Kamar 03", dueDay: "01", defaultRate: 500000, facilities: ["waterHeater", "magicCom"], tenant: "Mas Ahmad Zakaria Fansyah", phone: "082111333251" },
-        { id: 4, name: "Kamar 04", dueDay: "01", defaultRate: 450000, facilities: [], tenant: "Mas Zainal Abidin", phone: "0882008722043" },
-        { id: 5, name: "Kamar 05", dueDay: "10", defaultRate: 450000, facilities: [], tenant: "Mas Nur Ahmad Adyan", phone: "085741275831" },
-        { id: 6, name: "Kamar 06", dueDay: "01", defaultRate: 450000, facilities: ["magicCom"], tenant: "Mas Bima Arya Sena", phone: "085742806920" },
-        { id: 7, name: "Kamar 07", dueDay: "01", defaultRate: 450000, facilities: [], tenant: "Mas Muhammad Nurul Azhar", phone: "085802785702" }
+        { id: 1, name: "Kamar 01", dueDay: "01", defaultRate: 500000, facilities: [], tenant: "Mas Labieb Al Taqiy Putra Khudzri", phone: "0895350697733", origin: "", address: "", occupation: "", startDate: "", ktpUrl: "", history: [] },
+        { id: 2, name: "Kamar 02", dueDay: "01", defaultRate: 500000, facilities: [], tenant: "Mas Ahmad Afgiansyah Shahdani Putra", phone: "0895335019654", origin: "", address: "", occupation: "", startDate: "", ktpUrl: "", history: [] },
+        { id: 3, name: "Kamar 03", dueDay: "01", defaultRate: 500000, facilities: ["waterHeater", "magicCom"], tenant: "Mas Ahmad Zakaria Fansyah", phone: "082111333251", origin: "", address: "", occupation: "", startDate: "", ktpUrl: "", history: [] },
+        { id: 4, name: "Kamar 04", dueDay: "01", defaultRate: 450000, facilities: [], tenant: "Mas Zainal Abidin", phone: "0882008722043", origin: "", address: "", occupation: "", startDate: "", ktpUrl: "", history: [] },
+        { id: 5, name: "Kamar 05", dueDay: "10", defaultRate: 450000, facilities: [], tenant: "Mas Nur Ahmad Adyan", phone: "085741275831", origin: "", address: "", occupation: "", startDate: "", ktpUrl: "", history: [] },
+        { id: 6, name: "Kamar 06", dueDay: "01", defaultRate: 450000, facilities: ["magicCom"], tenant: "Mas Bima Arya Sena", phone: "085742806920", origin: "", address: "", occupation: "", startDate: "", ktpUrl: "", history: [] },
+        { id: 7, name: "Kamar 07", dueDay: "01", defaultRate: 450000, facilities: [], tenant: "Mas Muhammad Nurul Azhar", phone: "085802785702", origin: "", address: "", occupation: "", startDate: "", ktpUrl: "", history: [] }
       ];
-
-      const wahabRecords = {};
-      const muhidinRecords = {};
-
-      const histMonths = [];
-      for (let y = 2022; y <= 2026; y++) {
-        const startM = (y === 2022) ? 5 : 1;
-        const endM = (y === 2026) ? 11 : 12;
-        for (let m = startM; m <= endM; m++) {
-          histMonths.push(`${y}-${String(m).padStart(2, '0')}`);
-        }
-      }
-
-      histMonths.forEach(ym => {
-        wahabRecords[ym] = {
-          rooms: [
-            { status: "paid", amount: 750000, paidDate: `${ym}-05`, note: "", facilities: [] },
-            { status: "paid", amount: 775000, paidDate: `${ym}-01`, note: "", facilities: ["waterHeater"] },
-            { status: "paid", amount: 825000, paidDate: `${ym}-10`, note: "", facilities: ["magicCom"] },
-            { status: "paid", amount: 750000, paidDate: `${ym}-05`, note: "", facilities: [] },
-            { status: "paid", amount: 900000, paidDate: `${ym}-15`, note: "", facilities: ["waterHeater", "magicCom"] },
-            { status: "paid", amount: 650000, paidDate: `${ym}-01`, note: "", facilities: [] },
-            { status: "paid", amount: 700000, paidDate: `${ym}-20`, note: "", facilities: [] },
-            { status: "empty", amount: 0, paidDate: "", note: "Kamar kosong", facilities: [] },
-            { status: "empty", amount: 0, paidDate: "", note: "Kamar kosong", facilities: [] }
-          ],
-          expenses: [
-            { id: `w-el-${ym}`, category: "Listrik (Token/PLN)", amount: 450000, date: `${ym}-05`, note: "Token Listrik Utama Kos" },
-            { id: `w-wf-${ym}`, category: "Wifi / Internet", amount: 300000, date: `${ym}-10`, note: "Langganan WiFi Biznet Kos" }
-          ]
-        };
-
-        muhidinRecords[ym] = {
-          rooms: [
-            { status: "paid", amount: 700000, paidDate: `${ym}-02`, note: "", facilities: [] },
-            { status: "paid", amount: 725000, paidDate: `${ym}-02`, note: "", facilities: ["magicCom"] },
-            { status: "paid", amount: 775000, paidDate: `${ym}-02`, note: "", facilities: ["waterHeater"] },
-            { status: "paid", amount: 650000, paidDate: `${ym}-02`, note: "", facilities: [] },
-            { status: "paid", amount: 650000, paidDate: `${ym}-02`, note: "", facilities: [] },
-            { status: "paid", amount: 700000, paidDate: `${ym}-02`, note: "", facilities: [] },
-            { status: "empty", amount: 0, paidDate: "", note: "Kamar kosong", facilities: [] }
-          ],
-          expenses: [
-            { id: `m-el-${ym}`, category: "Listrik (Token/PLN)", amount: 350000, date: `${ym}-05`, note: "Token Listrik Utama" },
-            { id: `m-wf-${ym}`, category: "Wifi / Internet", amount: 280000, date: `${ym}-10`, note: "Tagihan Internet Kos" }
-          ]
-        };
-      });
-
-      wahabRecords["2026-12"] = {
-        rooms: [
-          { status: "paid", amount: 500000, paidDate: "2026-12-03", note: "", facilities: [] },
-          { status: "empty", amount: 0, paidDate: "", note: "", facilities: [] },
-          { status: "paid", amount: 500000, paidDate: "2026-12-05", note: "", facilities: [] },
-          { status: "empty", amount: 0, paidDate: "", note: "", facilities: [] },
-          { status: "paid", amount: 500000, paidDate: "2026-12-06", note: "", facilities: [] },
-          { status: "paid", amount: 500000, paidDate: "2026-12-05", note: "", facilities: [] },
-          { status: "paid", amount: 500000, paidDate: "2026-12-29", note: "Jatuh tempo tgl 20", facilities: [] },
-          { status: "paid", amount: 500000, paidDate: "2026-12-01", note: "", facilities: [] },
-          { status: "unpaid", amount: 0, paidDate: "", note: "", facilities: [] }
-        ],
-        expenses: [
-          { id: "exp-1796867095006", category: "Wifi / Internet", amount: 286550, date: "2026-12-10", note: "Wifi Comet Kos Ibu" },
-          { id: "exp-1796869494942", category: "Listrik (Token/PLN)", amount: 231342, date: "2026-12-10", note: "Listrik Kos ibu" }
-        ]
-      };
-
-      muhidinRecords["2026-12"] = {
-        rooms: [
-          { status: "partial", amount: 300000, paidDate: "2026-12-09", note: "Bayar 1", facilities: [] },
-          { status: "paid", amount: 500000, paidDate: "2026-12-02", note: "Termasuk magic com 25rb", facilities: [] },
-          { status: "paid", amount: 550000, paidDate: "2026-12-04", note: "Lunas", facilities: ["waterHeater", "magicCom"] },
-          { status: "paid", amount: 450000, paidDate: "2026-12-03", note: "", facilities: [] },
-          { status: "paid", amount: 450000, paidDate: "2026-12-10", note: "Belum transfer", facilities: [] },
-          { status: "paid", amount: 475000, paidDate: "2026-12-05", note: "", facilities: ["magicCom"] },
-          { status: "partial", amount: 400000, paidDate: "2026-12-05", note: "", facilities: [] }
-        ],
-        expenses: [
-          { id: "exp-1796869534654", category: "Wifi / Internet", amount: 305475, date: "2026-12-10", note: "Wifi Kos Lek Sentir" }
-        ]
-      };
-
       return {
         updatedAt: Date.now(),
         facilitiesCatalog: JSON.parse(JSON.stringify(DEFAULT_FACILITIES)),
         properties: {
-          wahab: {
-            shortName: "Kost Pak Haji Wahab",
-            name: "Kost Pak Haji Wahab",
-            subtitle: "Ngaliyan, Kota Semarang • WA Admin: 0878-3213-7923",
-            dueLabel: "Jatuh tempo sesuai tanggal masuk",
-            rooms: wahabRooms,
-            records: wahabRecords
-          },
-          muhidin: {
-            shortName: "Kost Pak Muhidin",
-            name: "Kost Pak Muhidin Ngaliyan",
-            subtitle: "Ngaliyan, Kota Semarang • WA Admin: 0878-3213-7923",
-            dueLabel: "Tagih serentak tgl 01 (Maks tgl 05)",
-            rooms: muhidinRooms,
-            records: muhidinRecords
-          }
+          wahab: { shortName: "Kost Pak Haji Wahab", name: "Kost Pak Haji Wahab", subtitle: "Ngaliyan, Semarang", dueLabel: "Jatuh tempo sesuai tgl masuk", rooms: wahabRooms, records: {}, alumni: [] },
+          muhidin: { shortName: "Kost Pak Muhidin", name: "Kost Pak Muhidin Ngaliyan", subtitle: "Ngaliyan, Semarang", dueLabel: "Tagih serentak tgl 01", rooms: muhidinRooms, records: {}, alumni: [] }
         }
       };
     }
 
-    // ==========================================
-    // 2. DATA MIGRATION & STATE MANAGEMENT
-    // ==========================================
     function normalizeData(raw) {
       if (!raw || !raw.properties) return buildSeedData();
-      if (!Array.isArray(raw.facilitiesCatalog) || raw.facilitiesCatalog.length === 0) {
-        raw.facilitiesCatalog = JSON.parse(JSON.stringify(DEFAULT_FACILITIES));
-      }
-      if (!raw.updatedAt) raw.updatedAt = Date.now();
-
-      Object.keys(raw.properties).forEach(propKey => {
-        const prop = raw.properties[propKey];
-        if (!Array.isArray(prop.rooms)) prop.rooms = [];
-        prop.rooms.forEach(r => {
-          if (!Array.isArray(r.facilities)) {
-            r.facilities = [];
-            if (r.waterHeater) r.facilities.push('waterHeater');
-            if (r.magicCom) r.facilities.push('magicCom');
-          }
+      if (!Array.isArray(raw.facilitiesCatalog) || raw.facilitiesCatalog.length === 0) raw.facilitiesCatalog = JSON.parse(JSON.stringify(DEFAULT_FACILITIES));
+      Object.keys(raw.properties).forEach(k => {
+        const p = raw.properties[k];
+        if (!Array.isArray(p.alumni)) p.alumni = [];
+        if (!Array.isArray(p.rooms)) p.rooms = [];
+        p.rooms.forEach(r => {
+          if (!Array.isArray(r.facilities)) r.facilities = [];
+          if (!Array.isArray(r.history)) r.history = [];
+          ['origin', 'address', 'occupation', 'startDate', 'ktpUrl'].forEach(f => { if (typeof r[f] !== 'string') r[f] = ''; });
         });
-
-        if (!prop.records) prop.records = {};
-        Object.keys(prop.records).forEach(ym => {
-          const rec = prop.records[ym];
-          if (!Array.isArray(rec.rooms)) rec.rooms = [];
-          rec.rooms.forEach((rr, idx) => {
-            if (!Array.isArray(rr.facilities)) {
-              rr.facilities = [];
-              if (rr.waterHeater) rr.facilities.push('waterHeater');
-              if (rr.magicCom) rr.facilities.push('magicCom');
-            }
-            const baseRoom = prop.rooms[idx];
-            if (typeof rr.rateSnapshot !== 'number' && baseRoom) {
-              rr.rateSnapshot = Number(baseRoom.defaultRate) || 0;
-            }
-          });
-          if (!Array.isArray(rec.expenses)) rec.expenses = [];
-        });
+        if (!p.records) p.records = {};
       });
-
       return raw;
     }
 
@@ -770,1213 +690,723 @@
       try {
         const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('rekap_kos_oemfam_v3');
         if (saved) return normalizeData(JSON.parse(saved));
-      } catch (e) { console.error(e); }
+      } catch (e) {}
       return buildSeedData();
     })();
 
     let activePropKey = Object.keys(appData.properties)[0] || 'wahab';
     let activeMonth = '2026-12';
     let activeView = 'monthly';
+    let activeDbTab = 'active';
     let activeStatusFilter = 'all';
     let editingRoomIndex = null;
     let editingExpenseId = null;
     let editingPropertyKey = null;
 
-    // ==========================================
-    // 3. DARK / LIGHT THEME ENGINE
-    // ==========================================
-    function applyTheme(theme) {
-      const html = document.documentElement;
-      const icon = document.getElementById('themeIcon');
-      const label = document.getElementById('themeLabel');
-      if (theme === 'dark') {
-        html.classList.add('dark');
-        if (icon) icon.textContent = '☀️';
-        if (label) label.textContent = 'Mode Terang';
-      } else {
-        html.classList.remove('dark');
-        if (icon) icon.textContent = '🌙';
-        if (label) label.textContent = 'Mode Gelap';
-      }
-      localStorage.setItem(THEME_KEY, theme);
+    // THEME
+    function applyTheme(t) {
+      document.documentElement.classList.toggle('dark', t === 'dark');
+      document.getElementById('themeIcon').textContent = t === 'dark' ? '☀️' : '🌙';
+      document.getElementById('themeLabel').textContent = t === 'dark' ? 'Mode Terang' : 'Mode Gelap';
+      localStorage.setItem(THEME_KEY, t);
     }
+    function toggleTheme() { applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark'); }
+    applyTheme(localStorage.getItem(THEME_KEY) || 'light');
 
-    function toggleTheme() {
-      const isDark = document.documentElement.classList.contains('dark');
-      applyTheme(isDark ? 'light' : 'dark');
+    // SYNC
+    function getGSheetUrl() { return localStorage.getItem(GSHEET_URL_KEY) || DEFAULT_GSHEET_URL; }
+    let pushTimer = null, isSyncing = false;
+    function updateSyncBadge(state = 'idle', t = '') {
+      const dot = document.getElementById('syncBadgeDot'), txt = document.getElementById('syncBadgeText');
+      if (state === 'syncing') { dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-ping'; txt.textContent = '🔄 Sinkronisasi...'; return; }
+      if (state === 'error') { dot.className = 'w-2 h-2 rounded-full bg-amber-500'; txt.textContent = '⚠️ Offline'; return; }
+      dot.className = 'w-2 h-2 rounded-full bg-emerald-500'; txt.textContent = t ? `📊 GSheet (${t})` : '📊 GSheet Terhubung';
     }
-
-    (() => {
-      const savedTheme = localStorage.getItem(THEME_KEY);
-      if (savedTheme) {
-        applyTheme(savedTheme);
-      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        applyTheme('dark');
-      } else {
-        applyTheme('light');
-      }
-    })();
-
-    // ==========================================
-    // 4. GOOGLE SHEETS 2-WAY SYNC ENGINE (CORS-SAFE)
-    // ==========================================
-    function getGSheetUrl() {
-      return localStorage.getItem(GSHEET_URL_KEY) || DEFAULT_GSHEET_URL;
-    }
-
-    function updateSyncBadge(state = 'idle', lastTime = '') {
-      const btn = document.getElementById('syncBadgeBtn');
-      const dot = document.getElementById('syncBadgeDot');
-      const txt = document.getElementById('syncBadgeText');
-      const lastInfo = document.getElementById('lastSyncInfo');
-
-      if (state === 'syncing') {
-        dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-ping';
-        txt.textContent = '🔄 Sinkronisasi GSheet...';
-        return;
-      }
-
-      if (state === 'error') {
-        btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border transition cursor-pointer bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/80';
-        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
-        txt.textContent = '⚠️ Offline (Klik Coba Lagi)';
-        return;
-      }
-
-      btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border transition cursor-pointer bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/80';
-      dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-      txt.textContent = lastTime ? `📊 GSheet (${lastTime})` : '📊 GSheet Terhubung';
-      if (lastInfo && lastTime) lastInfo.textContent = `Terakhir sinkron: ${lastTime}`;
-    }
-
-    let pushTimer = null;
-    let isSyncing = false;
-
-    function saveState(triggerCloud = true) {
+    function saveState(cloud = true) {
       appData.updatedAt = Date.now();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-      if (triggerCloud && getGSheetUrl()) {
-        clearTimeout(pushTimer);
-        pushTimer = setTimeout(() => pushToGSheet(true), 600);
-      }
+      if (cloud && getGSheetUrl()) { clearTimeout(pushTimer); pushTimer = setTimeout(() => pushToGSheet(true), 600); }
+    }
+    async function pushToGSheet(silent = false) {
+      const url = getGSheetUrl(); if (!url) return false;
+      isSyncing = true; updateSyncBadge('syncing');
+      try {
+        const res = await fetch(url, { method: 'POST', redirect: 'follow', body: JSON.stringify({ appData }) });
+        const json = JSON.parse(await res.text());
+        if (json?.ok && json.appData) { appData = normalizeData(json.appData); localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); renderAll(); }
+        updateSyncBadge('idle', new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }));
+        if (!silent) showToast('Berhasil dikirim ke Google Sheets!');
+        return true;
+      } catch (e) { updateSyncBadge('error'); if (!silent) showToast('Gagal kirim ke GSheet.'); return false; } finally { isSyncing = false; }
+    }
+    async function pullFromGSheet(silent = false) {
+      const url = getGSheetUrl(); if (!url || isSyncing) return false;
+      isSyncing = true; updateSyncBadge('syncing');
+      try {
+        const res = await fetch(`${url}?t=${Date.now()}`, { method: 'GET', redirect: 'follow' });
+        const json = JSON.parse(await res.text());
+        if (json?.ok && json.appData) {
+          appData = normalizeData(json.appData); localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+          if (!appData.properties[activePropKey]) activePropKey = Object.keys(appData.properties)[0];
+          renderAll(); updateSyncBadge('idle', new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }));
+          if (!silent) showToast('Data terbaru ditarik dari GSheet!');
+        }
+        return true;
+      } catch (e) { updateSyncBadge('error'); if (!silent) showToast('Gagal tarik data GSheet.'); return false; } finally { isSyncing = false; }
+    }
+    function manualSyncFromSheet() { pullFromGSheet(false); }
+    function openSyncModal() { document.getElementById('gsheetUrlInput').value = getGSheetUrl(); openModal('syncModal'); }
+    async function saveUrlAndPushToSheet() { localStorage.setItem(GSHEET_URL_KEY, document.getElementById('gsheetUrlInput').value.trim()); await pushToGSheet(false); }
+    async function saveUrlAndPullFromSheet() { localStorage.setItem(GSHEET_URL_KEY, document.getElementById('gsheetUrlInput').value.trim()); if (await pullFromGSheet(false)) closeModal('syncModal'); }
+
+    // E-KTP AUTO-SCAN & UPLOAD DRIVE
+    function toTitleCase(str) {
+      return str.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
     }
 
-    async function pushToGSheet(silent = false) {
-      const url = getGSheetUrl();
-      if (!url) return false;
-      isSyncing = true;
-      updateSyncBadge('syncing');
+    async function compressImageToBase64(file, maxW = 1280) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+            resolve({ dataUrl, base64: dataUrl.split(',')[1] });
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleKtpUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const statusEl = document.getElementById('ktpScanStatus');
+      statusEl.textContent = '⏳ Membaca teks e-KTP...';
 
       try {
-        const res = await fetch(url, {
+        const { dataUrl, base64 } = await compressImageToBase64(file);
+
+        // 1. OCR di browser menggunakan Tesseract.js
+        const ocrRes = await Tesseract.recognize(dataUrl, 'ind+eng');
+        const text = ocrRes.data.text || '';
+        const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+
+        let namaKtp = '', alamatParts = [], kotaOrigin = '';
+        for (let i = 0; i < lines.length; i++) {
+          const ln = lines[i];
+          if (!namaKtp && /NAMA/i.test(ln)) {
+            const cleaned = ln.replace(/.*NAMA\s*[:;.]?\s*/i, '').replace(/[^a-zA-Z\s'.]/g, '').trim();
+            if (cleaned.length > 2) namaKtp = cleaned;
+          }
+          if (/ALAMAT|RT\/RW|KEL\/DESA|KECAMATAN/i.test(ln)) {
+            alamatParts.push(ln.replace(/^(ALAMAT|RT\/RW|KEL\/DESA|KECAMATAN)\s*[:;.]?\s*/i, '').trim());
+          }
+          if (/KABUPATEN|KOTA/i.test(ln) && !kotaOrigin) {
+            kotaOrigin = ln.replace(/.*(KABUPATEN|KOTA)\s*/i, '').trim();
+          }
+        }
+
+        if (namaKtp) {
+          const formattedName = toTitleCase(namaKtp);
+          document.getElementById('roomTenantInput').value = formattedName.startsWith('Mas ') || formattedName.startsWith('Pak ') ? formattedName : `Mas ${formattedName}`;
+        }
+        if (alamatParts.length > 0) {
+          document.getElementById('roomAddressInput').value = toTitleCase(alamatParts.join(', '));
+        }
+        if (kotaOrigin) {
+          document.getElementById('roomOriginInput').value = toTitleCase(kotaOrigin);
+        }
+
+        statusEl.textContent = '☁️ Menyimpan foto ke Google Drive...';
+        const uploadRes = await fetch(getGSheetUrl(), {
           method: 'POST',
           redirect: 'follow',
-          body: JSON.stringify({ appData })
+          body: JSON.stringify({
+            action: 'uploadKtp',
+            fileName: `eKTP_${(namaKtp || 'penghuni').replace(/\s+/g, '_')}_${Date.now()}.jpg`,
+            mimeType: 'image/jpeg',
+            base64Data: base64
+          })
         });
-        const text = await res.text();
-        const json = JSON.parse(text);
-        if (json && json.ok && json.appData) {
-          appData = normalizeData(json.appData);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-          renderAll();
+        const upJson = JSON.parse(await uploadRes.text());
+        if (upJson?.ok && upJson.url) {
+          document.getElementById('roomKtpUrlInput').value = upJson.url;
+          document.getElementById('ktpSavedLink').href = upJson.url;
+          document.getElementById('ktpSavedLinkWrap').classList.remove('hidden');
+          statusEl.textContent = '✅ Selesai! Cek hasil scan di bawah.';
+        } else {
+          statusEl.textContent = '⚠️ Teks terbaca, tapi gagal unggah ke Drive.';
         }
-        const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-        updateSyncBadge('idle', nowStr);
-        if (!silent) showToast('Data berhasil dikirim ke Google Sheets!');
-        return true;
       } catch (err) {
-        console.error('GSheet Push Error:', err);
-        updateSyncBadge('error');
-        if (!silent) showToast('Gagal mengirim ke GSheet. Pastikan Deploy > Who has access = Anyone.');
-        return false;
-      } finally {
-        isSyncing = false;
+        console.error(err);
+        statusEl.textContent = '❌ Gagal memproses gambar e-KTP.';
       }
     }
 
-    async function pullFromGSheet(silent = false) {
-      const url = getGSheetUrl();
-      if (!url || isSyncing) return false;
-      isSyncing = true;
-      updateSyncBadge('syncing');
-
-      try {
-        // Simple GET without custom headers/cache options so browser skips CORS preflight
-        const res = await fetch(`${url}?t=${Date.now()}`, {
-          method: 'GET',
-          redirect: 'follow'
-        });
-        const text = await res.text();
-        const json = JSON.parse(text);
-
-        const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-        if (json && json.ok) {
-          if (json.appData) {
-            appData = normalizeData(json.appData);
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-            if (!appData.properties[activePropKey]) {
-              activePropKey = Object.keys(appData.properties)[0];
-            }
-            renderAll();
-            updateSyncBadge('idle', nowStr);
-            if (!silent) showToast('Data terbaru ditarik dari Google Sheets!');
-          } else {
-            isSyncing = false;
-            await pushToGSheet(true);
-            if (!silent) showToast('Database awal berhasil diinisialisasi ke Google Sheets!');
-          }
-          return true;
-        }
-        throw new Error('Respons tidak valid');
-      } catch (err) {
-        console.error('GSheet Pull Error:', err);
-        updateSyncBadge('error');
-        if (!silent) showToast('Gagal menarik data GSheet. Cek izin "Anyone" di Apps Script.');
-        return false;
-      } finally {
-        isSyncing = false;
-      }
+    // HELPERS
+    function formatRp(n) { return 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID'); }
+    function formatMonthLabel(ym) {
+      const [y, m] = ym.split('-');
+      return `${['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'][parseInt(m,10)-1]} ${y}`;
     }
-
-    function manualSyncFromSheet() {
-      pullFromGSheet(false);
+    function formatIndoDate(str) {
+      if (!str) return 'Belum diisi';
+      const p = str.split('-'); if (p.length !== 3) return str;
+      return `${parseInt(p[2],10)} ${['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][parseInt(p[1],10)-1]} ${p[0]}`;
     }
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
-        pullFromGSheet(true);
-      }
-    });
-
-    function openSyncModal() {
-      document.getElementById('gsheetUrlInput').value = getGSheetUrl();
-      openModal('syncModal');
+    function calculateStayDuration(startStr, endStr = null) {
+      if (!startStr) return 'Belum diatur';
+      const s = new Date(startStr + 'T00:00:00');
+      const e = endStr ? new Date(endStr + 'T00:00:00') : new Date();
+      if (isNaN(s.getTime()) || s > e) return '-';
+      let y = e.getFullYear() - s.getFullYear(), m = e.getMonth() - s.getMonth(), d = e.getDate() - s.getDate();
+      if (d < 0) { m--; d += new Date(e.getFullYear(), e.getMonth(), 0).getDate(); }
+      if (m < 0) { y--; m += 12; }
+      const out = [];
+      if (y > 0) out.push(`${y} thn`);
+      if (m > 0) out.push(`${m} bln`);
+      if (d > 0 || !out.length) out.push(`${d} hr`);
+      return out.join(' ');
     }
+    function showToast(m) { const el = document.getElementById('toast'); el.textContent = m; el.classList.remove('hidden'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.add('hidden'), 3200); }
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-    async function saveUrlAndPushToSheet() {
-      const url = document.getElementById('gsheetUrlInput').value.trim();
-      if (!url) return showToast('Masukkan URL Google Apps Script.');
-      localStorage.setItem(GSHEET_URL_KEY, url);
-      await pushToGSheet(false);
-    }
-
-    async function saveUrlAndPullFromSheet() {
-      const url = document.getElementById('gsheetUrlInput').value.trim();
-      if (!url) return showToast('Masukkan URL Google Apps Script.');
-      localStorage.setItem(GSHEET_URL_KEY, url);
-      const ok = await pullFromGSheet(false);
-      if (ok) closeModal('syncModal');
-    }
-
-    // ==========================================
-    // 5. RECORD INHERITANCE & BILL CALCULATION
-    // ==========================================
+    // RECORD BILL
     function getOrCreateMonthRecord(propKey, ym) {
       const prop = appData.properties[propKey];
       if (!prop.records[ym]) {
-        const sortedMonths = Object.keys(prop.records).sort();
-        const prevMonths = sortedMonths.filter(m => m < ym);
-        const prevYm = prevMonths.length ? prevMonths[prevMonths.length - 1] : null;
-        const prevRec = prevYm ? prop.records[prevYm] : null;
-
         prop.records[ym] = {
-          rooms: prop.rooms.map((room, idx) => {
-            const hasTenant = Boolean(room.tenant && room.tenant.trim());
-            const inheritedFacilities = (prevRec && prevRec.rooms[idx] && Array.isArray(prevRec.rooms[idx].facilities))
-              ? [...prevRec.rooms[idx].facilities]
-              : [...(room.facilities || [])];
-            return {
-              status: hasTenant ? 'unpaid' : 'empty',
-              amount: 0,
-              paidDate: '',
-              note: '',
-              rateSnapshot: Number(room.defaultRate) || 0,
-              facilities: inheritedFacilities
-            };
-          }),
+          rooms: prop.rooms.map(r => ({
+            status: r.tenant ? 'unpaid' : 'empty',
+            amount: 0, paidDate: '', note: '',
+            rateSnapshot: Number(r.defaultRate) || 0,
+            facilities: [...(r.facilities || [])]
+          })),
           expenses: []
         };
-      } else {
-        const rec = prop.records[ym];
-        while (rec.rooms.length < prop.rooms.length) {
-          const idx = rec.rooms.length;
-          const room = prop.rooms[idx];
-          const hasTenant = Boolean(room.tenant && room.tenant.trim());
-          rec.rooms.push({
-            status: hasTenant ? 'unpaid' : 'empty',
-            amount: 0,
-            paidDate: '',
-            note: '',
-            rateSnapshot: Number(room.defaultRate) || 0,
-            facilities: [...(room.facilities || [])]
-          });
-        }
+      }
+      while (prop.records[ym].rooms.length < prop.rooms.length) {
+        const r = prop.rooms[prop.records[ym].rooms.length];
+        prop.records[ym].rooms.push({ status: r.tenant ? 'unpaid' : 'empty', amount: 0, paidDate: '', note: '', rateSnapshot: Number(r.defaultRate) || 0, facilities: [...(r.facilities || [])] });
       }
       return prop.records[ym];
     }
+    function getRoomMonthlyBill(roomMeta, rRec) {
+      const baseRate = typeof rRec.rateSnapshot === 'number' ? rRec.rateSnapshot : (Number(roomMeta.defaultRate) || 0);
+      const activeFacObjects = (rRec.facilities || []).map(id => appData.facilitiesCatalog.find(f => f.id === id)).filter(Boolean);
+      const facTotal = activeFacObjects.reduce((s, f) => s + (Number(f.price) || 0), 0);
+      return { baseRate, facTotal, total: baseRate + facTotal, activeFacObjects };
+    }
 
-    function getRoomMonthlyBill(roomMeta, roomRec) {
-      const baseRate = (typeof roomRec.rateSnapshot === 'number')
-        ? roomRec.rateSnapshot
-        : (Number(roomMeta.defaultRate) || 0);
-      const activeFacIds = Array.isArray(roomRec.facilities) ? roomRec.facilities : [];
-      let facTotal = 0;
-      const activeFacObjects = [];
+    // PROFILE MODAL
+    function openTenantProfileModal(idx) {
+      const prop = appData.properties[activePropKey];
+      const room = prop.rooms[idx];
+      const roomNum = room.name.replace(/\D+/g, '') || (idx + 1);
+      document.getElementById('profileRoomBadge').textContent = String(roomNum).padStart(2, '0');
+      document.getElementById('profilePropName').textContent = `${prop.shortName} • ${room.name}`;
+      document.getElementById('profileFullName').textContent = room.tenant || 'Kamar Kosong';
+      document.getElementById('profilePhone').textContent = room.phone || '-';
+      document.getElementById('profileOrigin').textContent = room.origin || '-';
+      document.getElementById('profileAddress').textContent = room.address || '-';
+      document.getElementById('profileOccupation').textContent = room.occupation || '-';
+      document.getElementById('profileStartDate').textContent = formatIndoDate(room.startDate);
+      document.getElementById('profileDuration').textContent = calculateStayDuration(room.startDate);
 
-      activeFacIds.forEach(fid => {
-        const found = appData.facilitiesCatalog.find(f => f.id === fid);
-        if (found) {
-          facTotal += Number(found.price) || 0;
-          activeFacObjects.push(found);
-        }
+      const hBox = document.getElementById('profileHistoryBox');
+      if (room.history && room.history.length > 0) {
+        hBox.classList.remove('hidden');
+        document.getElementById('profileHistoryText').innerHTML = room.history.map(h => `• ${h}`).join('<br>');
+      } else hBox.classList.add('hidden');
+
+      const ktpBox = document.getElementById('profileKtpBox');
+      if (room.ktpUrl) {
+        ktpBox.classList.remove('hidden');
+        document.getElementById('profileKtpLink').href = room.ktpUrl;
+      } else ktpBox.classList.add('hidden');
+
+      document.getElementById('profileEditBtn').onclick = () => { closeModal('tenantProfileModal'); openEditRoomModal(idx); };
+      document.getElementById('profileMoveBtn').onclick = () => { closeModal('tenantProfileModal'); openMoveRoomModal(idx); };
+      document.getElementById('profileMoveOutBtn').onclick = () => { closeModal('tenantProfileModal'); openMoveOutModal(idx); };
+      openModal('tenantProfileModal');
+    }
+
+    // PINDAH KAMAR
+    function openMoveRoomModal(idx) {
+      editingRoomIndex = idx;
+      const prop = appData.properties[activePropKey];
+      const room = prop.rooms[idx];
+      if (!room.tenant) return showToast('Kamar ini kosong.');
+
+      const emptyRooms = prop.rooms.map((r, i) => ({ r, i })).filter(x => x.i !== idx && !x.r.tenant);
+      if (emptyRooms.length === 0) return showToast('Tidak ada kamar kosong untuk pindah.');
+
+      document.getElementById('moveRoomTenantLabel').textContent = room.tenant;
+      document.getElementById('moveRoomFromLabel').textContent = `Dari: ${room.name}`;
+      document.getElementById('moveTargetRoomSelect').innerHTML = emptyRooms.map(x => `<option value="${x.i}">${x.r.name} (Tarif: ${formatRp(x.r.defaultRate)})</option>`).join('');
+      document.getElementById('moveRoomDateInput').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('moveRoomNoteInput').value = '';
+      openModal('moveRoomModal');
+    }
+
+    function confirmMoveRoom() {
+      const prop = appData.properties[activePropKey];
+      const fromIdx = editingRoomIndex;
+      const toIdx = parseInt(document.getElementById('moveTargetRoomSelect').value, 10);
+      const moveDate = document.getElementById('moveRoomDateInput').value;
+      const note = document.getElementById('moveRoomNoteInput').value.trim();
+
+      const fromRoom = prop.rooms[fromIdx];
+      const toRoom = prop.rooms[toIdx];
+
+      const logText = `${fromRoom.name} → ${toRoom.name} (${formatIndoDate(moveDate)})${note ? ' - ' + note : ''}`;
+      toRoom.tenant = fromRoom.tenant;
+      toRoom.phone = fromRoom.phone;
+      toRoom.origin = fromRoom.origin;
+      toRoom.address = fromRoom.address;
+      toRoom.occupation = fromRoom.occupation;
+      toRoom.startDate = fromRoom.startDate;
+      toRoom.ktpUrl = fromRoom.ktpUrl;
+      toRoom.history = [...(fromRoom.history || []), logText];
+
+      fromRoom.tenant = ''; fromRoom.phone = ''; fromRoom.origin = ''; fromRoom.address = ''; fromRoom.occupation = ''; fromRoom.startDate = ''; fromRoom.ktpUrl = ''; fromRoom.history = [];
+
+      const rec = getOrCreateMonthRecord(activePropKey, activeMonth);
+      rec.rooms[toIdx].status = rec.rooms[fromIdx].status;
+      rec.rooms[toIdx].amount = rec.rooms[fromIdx].amount;
+      rec.rooms[toIdx].paidDate = rec.rooms[fromIdx].paidDate;
+      rec.rooms[toIdx].note = `Pindahan dari ${fromRoom.name}`;
+      rec.rooms[fromIdx].status = 'empty'; rec.rooms[fromIdx].amount = 0; rec.rooms[fromIdx].paidDate = ''; rec.rooms[fromIdx].note = '';
+
+      saveState();
+      closeModal('moveRoomModal');
+      renderAll();
+      showToast(`${toRoom.tenant} berhasil dipindah ke ${toRoom.name}!`);
+    }
+
+    // KELUAR KOS (ARSIP ALUMNI)
+    function openMoveOutModal(idx) {
+      editingRoomIndex = idx;
+      const room = appData.properties[activePropKey].rooms[idx];
+      if (!room.tenant) return showToast('Kamar ini sudah kosong.');
+      document.getElementById('moveOutInfo').innerHTML = `Keluarkan <strong>${room.tenant}</strong> dari <strong>${room.name}</strong> dan simpan ke Database Alumni?`;
+      document.getElementById('moveOutDateInput').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('moveOutReasonInput').value = '';
+      openModal('moveOutModal');
+    }
+
+    function confirmMoveOut() {
+      const prop = appData.properties[activePropKey];
+      const room = prop.rooms[editingRoomIndex];
+      const endDate = document.getElementById('moveOutDateInput').value;
+      const reason = document.getElementById('moveOutReasonInput').value.trim();
+
+      if (!Array.isArray(prop.alumni)) prop.alumni = [];
+      prop.alumni.unshift({
+        id: 'alm-' + Date.now(),
+        name: room.tenant,
+        lastRoom: room.name,
+        phone: room.phone,
+        origin: room.origin,
+        address: room.address,
+        occupation: room.occupation,
+        startDate: room.startDate,
+        endDate: endDate,
+        ktpUrl: room.ktpUrl,
+        reason: reason,
+        history: room.history || []
       });
 
-      return {
-        baseRate,
-        facTotal,
-        total: baseRate + facTotal,
-        activeFacObjects
-      };
+      room.tenant = ''; room.phone = ''; room.origin = ''; room.address = ''; room.occupation = ''; room.startDate = ''; room.ktpUrl = ''; room.history = [];
+      const rec = getOrCreateMonthRecord(activePropKey, activeMonth);
+      rec.rooms[editingRoomIndex].status = 'empty';
+      rec.rooms[editingRoomIndex].amount = 0;
+      rec.rooms[editingRoomIndex].paidDate = '';
+      rec.rooms[editingRoomIndex].note = '';
+
+      saveState();
+      closeModal('moveOutModal');
+      renderAll();
+      showToast('Penghuni dipindahkan ke Database Alumni.');
     }
 
-    // ==========================================
-    // 6. FORMATTING HELPERS
-    // ==========================================
-    function formatRp(num) {
-      return 'Rp ' + Math.round(Number(num) || 0).toLocaleString('id-ID');
+    // DATABASE VIEW
+    function setDbTab(tab) {
+      activeDbTab = tab;
+      document.getElementById('dbTabActive').className = tab === 'active' ? 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white cursor-pointer' : 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer';
+      document.getElementById('dbTabAlumni').className = tab === 'alumni' ? 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white cursor-pointer' : 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer';
+      renderDatabase();
     }
 
-    function formatMonthLabel(ym) {
-      const [y, m] = ym.split('-');
-      const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-      return `${months[parseInt(m, 10) - 1]} ${y}`;
+    function renderDatabase() {
+      const prop = appData.properties[activePropKey];
+      document.getElementById('dbTitle').textContent = `👥 Database Penghuni — ${prop.shortName}`;
+      const q = (document.getElementById('dbSearchInput').value || '').toLowerCase().trim();
+      const list = document.getElementById('databaseList');
+
+      if (activeDbTab === 'active') {
+        const items = prop.rooms.filter(r => r.tenant && (!q || `${r.tenant} ${r.origin} ${r.address} ${r.name}`.toLowerCase().includes(q)));
+        list.innerHTML = items.length === 0 ? '<div class="col-span-full text-center py-8 text-xs text-slate-400">Tidak ada data penghuni aktif.</div>' : items.map(r => `
+          <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 space-y-2 text-xs">
+            <div class="flex justify-between items-start gap-2">
+              <div><div class="font-extrabold text-sm text-slate-900 dark:text-white">${r.tenant}</div><div class="text-emerald-600 dark:text-emerald-400 font-semibold">${r.name} • Aktif (${calculateStayDuration(r.startDate)})</div></div>
+              ${r.ktpUrl ? `<a href="${r.ktpUrl}" target="_blank" class="px-2 py-1 rounded-lg bg-sky-100 text-sky-700 font-bold">e-KTP</a>` : ''}
+            </div>
+            <div class="text-slate-600 dark:text-slate-300">📱 ${r.phone || '-'} • 📍 ${r.origin || '-'} • 🏢 ${r.occupation || '-'}</div>
+            <div class="text-slate-500">🏠 ${r.address || 'Alamat belum diisi'}</div>
+          </div>
+        `).join('');
+      } else {
+        const items = (prop.alumni || []).filter(a => !q || `${a.name} ${a.origin} ${a.address} ${a.lastRoom}`.toLowerCase().includes(q));
+        list.innerHTML = items.length === 0 ? '<div class="col-span-full text-center py-8 text-xs text-slate-400">Belum ada riwayat penghuni keluar / alumni.</div>' : items.map(a => `
+          <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 space-y-2 text-xs">
+            <div class="flex justify-between items-start gap-2">
+              <div><div class="font-extrabold text-sm text-slate-900 dark:text-white">${a.name}</div><div class="text-slate-500 font-semibold">${a.lastRoom || '-'} • ${formatIndoDate(a.startDate)} s/d ${formatIndoDate(a.endDate)} (${calculateStayDuration(a.startDate, a.endDate)})</div></div>
+              ${a.ktpUrl ? `<a href="${a.ktpUrl}" target="_blank" class="px-2 py-1 rounded-lg bg-sky-100 text-sky-700 font-bold">e-KTP</a>` : ''}
+            </div>
+            <div class="text-slate-600 dark:text-slate-300">📱 ${a.phone || '-'} • 📍 ${a.origin || '-'}</div>
+            ${a.reason ? `<div class="text-amber-700 dark:text-amber-400">📝 ${a.reason}</div>` : ''}
+          </div>
+        `).join('');
+      }
     }
 
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.add('hidden'), 3200);
+    function openAddAlumniModal() { openModal('alumniModal'); }
+    function saveManualAlumni() {
+      const prop = appData.properties[activePropKey];
+      const name = document.getElementById('alumName').value.trim();
+      if (!name) return showToast('Nama lengkap wajib diisi.');
+      if (!Array.isArray(prop.alumni)) prop.alumni = [];
+      prop.alumni.unshift({
+        id: 'alm-' + Date.now(),
+        name,
+        lastRoom: document.getElementById('alumRoom').value.trim(),
+        phone: document.getElementById('alumPhone').value.trim(),
+        startDate: document.getElementById('alumStart').value,
+        endDate: document.getElementById('alumEnd').value,
+        origin: document.getElementById('alumOrigin').value.trim(),
+        reason: document.getElementById('alumReason').value.trim()
+      });
+      saveState(); closeModal('alumniModal'); setDbTab('alumni'); showToast('Alumni ditambahkan.');
     }
 
-    function openModal(id) {
-      document.getElementById(id).classList.remove('hidden');
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
-    }
-
-    // ==========================================
-    // 7. RENDERING UI & PROPERTY MANAGEMENT
-    // ==========================================
+    // CORE RENDERING
     function renderAll() {
       renderPropertyTabs();
       document.getElementById('monthPicker').value = activeMonth;
       if (activeView === 'monthly') renderMonthly();
+      if (activeView === 'database') renderDatabase();
       if (activeView === 'annual') renderAnnual();
       if (activeView === 'multiyear') renderMultiYear();
     }
 
     function renderPropertyTabs() {
-      const container = document.getElementById('propertyTabs');
-      const tabsHtml = Object.keys(appData.properties).map(key => {
-        const prop = appData.properties[key];
-        const isActive = key === activePropKey;
-        return `
-          <div class="inline-flex items-center rounded-xl transition ${
-            isActive
-              ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 border-2 border-emerald-500 shadow-xs'
-              : 'bg-white/70 dark:bg-slate-900/60 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 hover:text-slate-900 dark:hover:text-white'
-          }">
-            <button onclick="selectProperty('${key}')"
-              class="inline-flex items-center gap-2 pl-3.5 pr-2 py-2 text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer">
-              <span>🏡</span>
-              <span>${prop.shortName}</span>
-            </button>
-            ${isActive ? `
-              <button onclick="openEditPropertyModal('${key}')" title="Edit atau Hapus Kos Ini"
-                class="pr-2.5 pl-1 py-2 text-xs text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer">
-                ✏️
-              </button>
-            ` : ''}
-          </div>
-        `;
-      }).join('');
-
-      const addBtnHtml = `
-        <button onclick="openAddPropertyModal()" title="Tambah Lokasi Kos Baru"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition cursor-pointer">
-          <span>+</span>
-          <span>Tambah Kos</span>
-        </button>
-      `;
-
-      container.innerHTML = tabsHtml + addBtnHtml;
+      const c = document.getElementById('propertyTabs');
+      c.innerHTML = Object.keys(appData.properties).map(k => {
+        const p = appData.properties[k], a = k === activePropKey;
+        return `<div class="inline-flex items-center rounded-xl ${a ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 border-2 border-emerald-500' : 'bg-white/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-slate-600'}">
+          <button onclick="selectProperty('${k}')" class="pl-3.5 pr-2 py-2 text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer">🏡 ${p.shortName}</button>
+          ${a ? `<button onclick="openEditPropertyModal('${k}')" class="pr-2.5 pl-1 py-2 text-xs cursor-pointer">✏️</button>` : ''}
+        </div>`;
+      }).join('') + `<button onclick="openAddPropertyModal()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white whitespace-nowrap cursor-pointer">+ Tambah Kos</button>`;
     }
 
-    function selectProperty(key) {
-      activePropKey = key;
-      renderAll();
-    }
-
-    function openAddPropertyModal() {
-      editingPropertyKey = null;
-      document.getElementById('propModalTitle').textContent = '🏡 Tambah Lokasi Kos Baru';
-      document.getElementById('propShortNameInput').value = '';
-      document.getElementById('propFullNameInput').value = '';
-      document.getElementById('propSubtitleInput').value = 'Ngaliyan, Kota Semarang';
-      document.getElementById('propRoomCountInput').value = 5;
-      document.getElementById('propDefaultRateInput').value = 500000;
-      document.getElementById('newPropInitialRoomsGroup').classList.remove('hidden');
-      document.getElementById('deletePropBtn').classList.add('hidden');
-      openModal('propertyModal');
-    }
-
-    function openEditPropertyModal(key) {
-      editingPropertyKey = key;
-      const prop = appData.properties[key];
-      document.getElementById('propModalTitle').textContent = `✏️ Edit ${prop.shortName}`;
-      document.getElementById('propShortNameInput').value = prop.shortName || '';
-      document.getElementById('propFullNameInput').value = prop.name || '';
-      document.getElementById('propSubtitleInput').value = prop.subtitle || '';
-      document.getElementById('newPropInitialRoomsGroup').classList.add('hidden');
-      document.getElementById('deletePropBtn').classList.toggle('hidden', Object.keys(appData.properties).length <= 1);
-      openModal('propertyModal');
-    }
-
-    function savePropertyModal() {
-      const shortName = document.getElementById('propShortNameInput').value.trim();
-      const fullName = document.getElementById('propFullNameInput').value.trim() || shortName;
-      const subtitle = document.getElementById('propSubtitleInput').value.trim();
-
-      if (!shortName) return showToast('Masukkan nama singkat kos terlebih dahulu.');
-
-      if (editingPropertyKey) {
-        const prop = appData.properties[editingPropertyKey];
-        prop.shortName = shortName;
-        prop.name = fullName;
-        prop.subtitle = subtitle;
-        showToast(`Data "${shortName}" berhasil diperbarui.`);
-      } else {
-        const roomCount = Math.max(1, Math.min(50, parseInt(document.getElementById('propRoomCountInput').value, 10) || 5));
-        const defaultRate = Number(document.getElementById('propDefaultRateInput').value) || 500000;
-        const newKey = 'kos_' + Date.now();
-
-        const rooms = Array.from({ length: roomCount }, (_, i) => ({
-          id: i + 1,
-          name: `Kamar ${String(i + 1).padStart(2, '0')}`,
-          dueDay: '01',
-          defaultRate,
-          facilities: [],
-          tenant: '',
-          phone: ''
-        }));
-
-        appData.properties[newKey] = {
-          shortName,
-          name: fullName,
-          subtitle,
-          dueLabel: 'Tagih serentak tgl 01',
-          rooms,
-          records: {}
-        };
-        activePropKey = newKey;
-        getOrCreateMonthRecord(newKey, activeMonth);
-        showToast(`Kos baru "${shortName}" (${roomCount} kamar) berhasil ditambahkan!`);
-      }
-
-      saveState();
-      closeModal('propertyModal');
-      renderAll();
-    }
-
-    function deleteCurrentProperty() {
-      if (!editingPropertyKey) return;
-      const keys = Object.keys(appData.properties);
-      if (keys.length <= 1) return showToast('Minimal harus ada 1 kos yang tersimpan.');
-      const propName = appData.properties[editingPropertyKey].shortName;
-      if (!confirm(`Yakin ingin menghapus seluruh data "${propName}"?`)) return;
-
-      delete appData.properties[editingPropertyKey];
-      activePropKey = Object.keys(appData.properties)[0];
-      saveState();
-      closeModal('propertyModal');
-      renderAll();
-      showToast(`"${propName}" telah dihapus.`);
-    }
-
-    function changeMonth(delta) {
-      const [yStr, mStr] = activeMonth.split('-');
-      const d = new Date(parseInt(yStr, 10), parseInt(mStr, 10) - 1 + delta, 1);
-      activeMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-      renderAll();
-    }
-
-    function onMonthInputChange(val) {
-      if (!val) return;
-      activeMonth = val;
-      renderAll();
-    }
-
-    function setView(view) {
-      activeView = view;
-      ['monthly', 'annual', 'multiyear'].forEach(v => {
-        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
-        const tab = document.getElementById(`tab-${v}`);
-        if (v === view) {
-          tab.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs';
-        } else {
-          tab.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
-        }
+    function selectProperty(k) { activePropKey = k; renderAll(); }
+    function changeMonth(d) { const [y, m] = activeMonth.split('-'); const dt = new Date(+y, +m - 1 + d, 1); activeMonth = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}`; renderAll(); }
+    function onMonthInputChange(v) { if (v) { activeMonth = v; renderAll(); } }
+    function setView(v) {
+      activeView = v;
+      ['monthly','database','annual','multiyear'].forEach(k => {
+        document.getElementById(`view-${k}`).classList.toggle('hidden', k !== v);
+        document.getElementById(`tab-${k}`).className = k === v ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs whitespace-nowrap cursor-pointer' : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 whitespace-nowrap cursor-pointer';
       });
-      document.getElementById('monthNavigator').classList.toggle('hidden', view !== 'monthly');
+      document.getElementById('monthNavigator').classList.toggle('hidden', v !== 'monthly');
       renderAll();
     }
 
     function renderMonthly() {
       const prop = appData.properties[activePropKey];
       const rec = getOrCreateMonthRecord(activePropKey, activeMonth);
-      const searchQ = (document.getElementById('searchInput').value || '').toLowerCase().trim();
-
-      let targetTotal = 0;
-      let collectedTotal = 0;
-      let occupiedCount = 0;
+      const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+      let target = 0, collected = 0, occ = 0;
       const counts = { all: prop.rooms.length, unpaid: 0, partial: 0, paid: 0, empty: 0 };
 
-      prop.rooms.forEach((room, idx) => {
-        const rRec = rec.rooms[idx];
-        const bill = getRoomMonthlyBill(room, rRec);
-        counts[rRec.status] = (counts[rRec.status] || 0) + 1;
-
-        if (rRec.status !== 'empty') {
-          occupiedCount++;
-          targetTotal += bill.total;
-          if (rRec.status === 'paid') {
-            collectedTotal += (Number(rRec.amount) > 0 ? Number(rRec.amount) : bill.total);
-          } else if (rRec.status === 'partial') {
-            collectedTotal += Number(rRec.amount) || 0;
-          }
+      prop.rooms.forEach((r, i) => {
+        const rr = rec.rooms[i], b = getRoomMonthlyBill(r, rr);
+        counts[rr.status] = (counts[rr.status] || 0) + 1;
+        if (rr.status !== 'empty') {
+          occ++; target += b.total;
+          if (rr.status === 'paid') collected += (+rr.amount > 0 ? +rr.amount : b.total);
+          if (rr.status === 'partial') collected += (+rr.amount || 0);
         }
       });
-
-      const expenseTotal = rec.expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
-      const netProfit = collectedTotal - expenseTotal;
-      const remainingTotal = Math.max(0, targetTotal - collectedTotal);
-
-      document.getElementById('kpiTarget').textContent = formatRp(targetTotal);
-      document.getElementById('kpiOccupied').textContent = `${occupiedCount}/${prop.rooms.length} kamar terisi`;
-      document.getElementById('kpiCollected').textContent = formatRp(collectedTotal);
-      document.getElementById('kpiRemaining').textContent = `Kurang: ${formatRp(remainingTotal)}`;
-      document.getElementById('kpiExpense').textContent = formatRp(expenseTotal);
+      const expTotal = rec.expenses.reduce((s, e) => s + (+e.amount || 0), 0);
+      document.getElementById('kpiTarget').textContent = formatRp(target);
+      document.getElementById('kpiOccupied').textContent = `${occ}/${prop.rooms.length} kamar terisi`;
+      document.getElementById('kpiCollected').textContent = formatRp(collected);
+      document.getElementById('kpiRemaining').textContent = `Kurang: ${formatRp(Math.max(0, target - collected))}`;
+      document.getElementById('kpiExpense').textContent = formatRp(expTotal);
       document.getElementById('kpiExpenseCount').textContent = `${rec.expenses.length} item bulan ini`;
-      document.getElementById('kpiNet').textContent = formatRp(netProfit);
+      document.getElementById('kpiNet').textContent = formatRp(collected - expTotal);
       document.getElementById('kpiPropSubtitle').textContent = `${prop.name} • ${formatMonthLabel(activeMonth)}`;
 
-      const filterDefs = [
-        { key: 'all', label: `Semua (${counts.all})` },
-        { key: 'unpaid', label: `Belum Bayar (${counts.unpaid})` },
-        { key: 'partial', label: `Sebagian (${counts.partial})` },
-        { key: 'paid', label: `Lunas (${counts.paid})` },
-        { key: 'empty', label: `Kosong (${counts.empty})` }
-      ];
-
-      document.getElementById('statusFilters').innerHTML = filterDefs.map(f => {
-        const active = activeStatusFilter === f.key;
-        return `
-          <button onclick="setStatusFilter('${f.key}')"
-            class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
-              active
-                ? 'bg-slate-900 text-white dark:bg-emerald-600 dark:text-white'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
-            }">
-            ${f.label}
-          </button>
-        `;
-      }).join('');
+      document.getElementById('statusFilters').innerHTML = [
+        ['all', `Semua (${counts.all})`], ['unpaid', `Belum (${counts.unpaid})`], ['partial', `Sebagian (${counts.partial})`], ['paid', `Lunas (${counts.paid})`], ['empty', `Kosong (${counts.empty})`]
+      ].map(([k, l]) => `<button onclick="activeStatusFilter='${k}';renderMonthly()" class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer ${activeStatusFilter===k?'bg-slate-900 text-white dark:bg-emerald-600':'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}">${l}</button>`).join('');
 
       const grid = document.getElementById('roomsGrid');
-      const filteredRooms = prop.rooms.map((room, idx) => ({ room, rRec: rec.rooms[idx], idx }))
-        .filter(({ room, rRec }) => {
-          if (activeStatusFilter !== 'all' && rRec.status !== activeStatusFilter) return false;
-          if (searchQ) {
-            const hay = `${room.name} ${room.tenant} ${room.phone} ${rRec.note}`.toLowerCase();
-            if (!hay.includes(searchQ)) return false;
-          }
-          return true;
-        });
+      const filtered = prop.rooms.map((room, idx) => ({ room, rRec: rec.rooms[idx], idx })).filter(({ room, rRec }) => {
+        if (activeStatusFilter !== 'all' && rRec.status !== activeStatusFilter) return false;
+        if (q && !`${room.name} ${room.tenant} ${room.origin} ${rRec.note}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
 
-      if (filteredRooms.length === 0) {
-        grid.innerHTML = `
-          <div class="col-span-full bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-8 text-center text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-            Tidak ada kamar yang sesuai dengan filter atau pencarian saat ini.
-          </div>
-        `;
-      } else {
-        grid.innerHTML = filteredRooms.map(({ room, rRec, idx }) => {
-          const bill = getRoomMonthlyBill(room, rRec);
-          const paidAmt = rRec.status === 'paid'
-            ? (Number(rRec.amount) > 0 ? Number(rRec.amount) : bill.total)
-            : (rRec.status === 'partial' ? (Number(rRec.amount) || 0) : 0);
-          const shortfall = Math.max(0, bill.total - paidAmt);
-
-          const statusStyles = {
-            paid: {
-              border: 'border-emerald-200 dark:border-emerald-800/80',
-              badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300',
-              label: '✅ Lunas'
-            },
-            partial: {
-              border: 'border-amber-300 dark:border-amber-700/80',
-              badge: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
-              label: '⏳ Sebagian'
-            },
-            unpaid: {
-              border: 'border-rose-200 dark:border-rose-800/80',
-              badge: 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300',
-              label: '❌ Belum Bayar'
-            },
-            empty: {
-              border: 'border-slate-200 dark:border-slate-800 opacity-80',
-              badge: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400',
-              label: '🚪 Kosong'
-            }
-          }[rRec.status];
-
-          const roomNum = room.name.replace(/\D+/g, '') || (idx + 1);
-          const facBadges = bill.activeFacObjects.map(f => `
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/70">
-              ${f.icon} ${f.name} (+${(f.price / 1000)}rb)
-            </span>
-          `).join('');
-
-          return `
-            <div class="bg-white dark:bg-slate-900 border ${statusStyles.border} rounded-2xl p-4 flex flex-col justify-between gap-3.5 shadow-xs transition">
-              <div class="flex items-start justify-between gap-2">
-                <div class="flex items-start gap-3 min-w-0">
-                  <div class="w-10 h-10 rounded-xl bg-slate-900 dark:bg-slate-800 text-white font-extrabold text-sm flex items-center justify-center shrink-0">
-                    ${String(roomNum).padStart(2, '0')}
-                  </div>
-                  <div class="min-w-0">
-                    <h3 class="text-sm font-bold text-slate-900 dark:text-white truncate">
-                      ${room.tenant ? room.tenant : '<span class="italic text-slate-400">Kamar Kosong</span>'}
-                    </h3>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">Jatuh tempo tgl <strong>${room.dueDay || '01'}</strong></p>
-                    ${room.phone ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">• ${room.phone}</p>` : ''}
-                  </div>
-                </div>
-
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${statusStyles.badge}">
-                    ${statusStyles.label}
-                  </span>
-                  <button onclick="openEditRoomModal(${idx})" title="Pengaturan Kamar, Tarif & Fasilitas"
-                    class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
-                    ⚙️
-                  </button>
+      grid.innerHTML = filtered.map(({ room, rRec, idx }) => {
+        const bill = getRoomMonthlyBill(room, rRec);
+        const paidAmt = rRec.status === 'paid' ? (+rRec.amount > 0 ? +rRec.amount : bill.total) : (rRec.status === 'partial' ? +rRec.amount : 0);
+        const shortfall = Math.max(0, bill.total - paidAmt);
+        const st = {
+          paid: ['border-emerald-200 dark:border-emerald-800/80', 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300', '✅ Lunas'],
+          partial: ['border-amber-300 dark:border-amber-700/80', 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300', '⏳ Sebagian'],
+          unpaid: ['border-rose-200 dark:border-rose-800/80', 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300', '❌ Belum Bayar'],
+          empty: ['border-slate-200 dark:border-slate-800 opacity-80', 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400', '🚪 Kosong']
+        }[rRec.status];
+        const roomNum = room.name.replace(/\D+/g, '') || (idx + 1);
+        return `
+          <div class="bg-white dark:bg-slate-900 border ${st[0]} rounded-2xl p-4 flex flex-col justify-between gap-3.5 shadow-xs">
+            <div class="flex items-start justify-between gap-2">
+              <div onclick="openTenantProfileModal(${idx})" class="flex items-start gap-3 min-w-0 cursor-pointer group">
+                <div class="w-10 h-10 rounded-xl bg-slate-900 dark:bg-slate-800 group-hover:bg-emerald-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0 transition">${String(roomNum).padStart(2,'0')}</div>
+                <div class="min-w-0">
+                  <h3 class="text-sm font-bold text-slate-900 dark:text-white group-hover:text-emerald-600 truncate flex items-center gap-1">${room.tenant ? `<span class="truncate">${room.tenant}</span><span class="text-[11px] text-slate-400 shrink-0">ⓘ</span>` : '<span class="italic text-slate-400">Kamar Kosong</span>'}</h3>
+                  <p class="text-xs text-slate-500">Jatuh tempo tgl <strong>${room.dueDay||'01'}</strong></p>
+                  ${room.phone ? `<p class="text-xs text-slate-500 mt-0.5">• ${room.phone}</p>` : ''}
                 </div>
               </div>
-
-              ${facBadges ? `<div class="flex flex-wrap gap-1.5">${facBadges}</div>` : ''}
-
-              <div class="bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 rounded-xl p-3 space-y-1.5 text-xs tabular-nums">
-                <div class="flex justify-between text-slate-600 dark:text-slate-300">
-                  <span>Tagihan (${formatRp(bill.baseRate)}${bill.facTotal > 0 ? ' + Fasilitas' : ''}):</span>
-                  <span class="font-bold text-slate-900 dark:text-white">${formatRp(bill.total)}</span>
-                </div>
-                <div class="flex justify-between text-slate-600 dark:text-slate-300">
-                  <span>Terbayar ${rRec.paidDate ? `(${rRec.paidDate})` : ''}:</span>
-                  <span class="font-bold text-emerald-600 dark:text-emerald-400">${formatRp(paidAmt)}</span>
-                </div>
-                ${rRec.status !== 'empty' && shortfall > 0 ? `
-                  <div class="flex justify-between pt-1 border-t border-slate-200/70 dark:border-slate-700/70 text-rose-600 dark:text-rose-400 font-bold">
-                    <span>Sisa Kekurangan:</span>
-                    <span>${formatRp(shortfall)}</span>
-                  </div>
-                ` : ''}
-                ${rRec.note ? `
-                  <div class="pt-1 text-[11px] text-amber-700 dark:text-amber-300 flex items-center gap-1">
-                    <span>📝</span> <span>${rRec.note}</span>
-                  </div>
-                ` : ''}
-              </div>
-
-              <div class="grid grid-cols-12 gap-2 pt-0.5">
-                <button onclick="quickMarkPaid(${idx})"
-                  class="col-span-5 py-2 px-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
-                  ✓ Lunas
-                </button>
-                <button onclick="openPaymentModal(${idx})"
-                  class="col-span-4 py-2 px-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 transition cursor-pointer">
-                  Bayar / Edit
-                </button>
-                <button onclick="sendWhatsAppReminder(${idx})"
-                  class="col-span-3 py-2 px-2 rounded-xl text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70 transition cursor-pointer">
-                  💬 WA
-                </button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${st[1]}">${st[2]}</span>
+                <button onclick="openEditRoomModal(${idx})" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">⚙️</button>
               </div>
             </div>
-          `;
-        }).join('');
-      }
+            <div class="bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 rounded-xl p-3 space-y-1 text-xs tabular-nums">
+              <div class="flex justify-between"><span>Tagihan:</span><span class="font-bold">${formatRp(bill.total)}</span></div>
+              <div class="flex justify-between"><span>Terbayar ${rRec.paidDate?`(${rRec.paidDate})`:''}:</span><span class="font-bold text-emerald-600 dark:text-emerald-400">${formatRp(paidAmt)}</span></div>
+              ${rRec.status!=='empty' && shortfall>0 ? `<div class="flex justify-between text-rose-600 font-bold pt-1 border-t border-slate-200/70 dark:border-slate-700/70"><span>Kurang:</span><span>${formatRp(shortfall)}</span></div>` : ''}
+            </div>
+            <div class="grid grid-cols-12 gap-2">
+              <button onclick="quickMarkPaid(${idx})" class="col-span-5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">✓ Lunas</button>
+              <button onclick="openPaymentModal(${idx})" class="col-span-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 cursor-pointer">Bayar / Edit</button>
+              <button onclick="sendWhatsAppReminder(${idx})" class="col-span-3 py-2 rounded-xl text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 cursor-pointer">💬 WA</button>
+            </div>
+          </div>`;
+      }).join('');
 
-      const expList = document.getElementById('expensesList');
-      if (rec.expenses.length === 0) {
-        expList.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">Belum ada pengeluaran tercatat di bulan ${formatMonthLabel(activeMonth)}.</div>`;
-      } else {
-        expList.innerHTML = rec.expenses.map(exp => `
-          <div class="py-3 flex items-center justify-between gap-3">
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">${exp.note || exp.category}</span>
-                <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${exp.category}</span>
-              </div>
-              <div class="text-xs text-slate-400 mt-0.5">Tanggal: ${exp.date || '-'}</div>
-            </div>
-            <div class="flex items-center gap-3">
-              <span class="text-xs sm:text-sm font-extrabold text-rose-600 dark:text-rose-400 tabular-nums">${formatRp(exp.amount)}</span>
-              <button onclick="openExpenseModal('${exp.id}')" class="text-xs text-slate-400 hover:text-indigo-500 cursor-pointer" title="Edit">✏️</button>
-              <button onclick="deleteExpense('${exp.id}')" class="text-xs text-slate-400 hover:text-rose-500 cursor-pointer" title="Hapus">🗑️</button>
-            </div>
-          </div>
-        `).join('');
-      }
+      document.getElementById('expensesList').innerHTML = rec.expenses.length === 0
+        ? `<div class="py-6 text-center text-xs text-slate-400">Belum ada pengeluaran bulan ini.</div>`
+        : rec.expenses.map(e => `<div class="py-3 flex justify-between items-center"><div class="text-xs"><strong>${e.note||e.category}</strong> <span class="text-slate-400">(${e.date})</span></div><div class="flex items-center gap-2"><span class="font-bold text-rose-600 text-xs">${formatRp(e.amount)}</span><button onclick="deleteExpense('${e.id}')" class="text-xs cursor-pointer">🗑️</button></div></div>`).join('');
     }
 
-    function setStatusFilter(key) {
-      activeStatusFilter = key;
-      renderMonthly();
-    }
-
-    // ==========================================
-    // 8. PAYMENT & ROOM ACTIONS
-    // ==========================================
+    // CRUD ACTIONS
     function quickMarkPaid(idx) {
-      const prop = appData.properties[activePropKey];
-      const rec = getOrCreateMonthRecord(activePropKey, activeMonth);
-      const room = prop.rooms[idx];
-      const rRec = rec.rooms[idx];
-      const bill = getRoomMonthlyBill(room, rRec);
-
-      rRec.status = 'paid';
-      rRec.amount = bill.total;
-      rRec.paidDate = new Date().toISOString().slice(0, 10);
-      saveState();
-      renderMonthly();
-      showToast(`${room.name} ditandai Lunas (${formatRp(bill.total)})`);
+      const prop = appData.properties[activePropKey], rec = getOrCreateMonthRecord(activePropKey, activeMonth);
+      const b = getRoomMonthlyBill(prop.rooms[idx], rec.rooms[idx]);
+      rec.rooms[idx].status = 'paid'; rec.rooms[idx].amount = b.total; rec.rooms[idx].paidDate = new Date().toISOString().slice(0,10);
+      saveState(); renderMonthly(); showToast('Ditandai Lunas!');
     }
-
     function openPaymentModal(idx) {
       editingRoomIndex = idx;
-      const prop = appData.properties[activePropKey];
-      const rec = getOrCreateMonthRecord(activePropKey, activeMonth);
-      const room = prop.rooms[idx];
-      const rRec = rec.rooms[idx];
-      const bill = getRoomMonthlyBill(room, rRec);
-
-      document.getElementById('payModalTitle').textContent = `Pembayaran ${room.name}`;
-      document.getElementById('payModalSubtitle').textContent = `${room.tenant || 'Kamar Kosong'} • Tagihan ${formatRp(bill.total)}`;
-      document.getElementById('payFullHint').textContent = formatRp(bill.total);
-      document.getElementById('payStatusInput').value = rRec.status;
-      document.getElementById('payAmountInput').value = rRec.status === 'paid' && !rRec.amount ? bill.total : (rRec.amount || 0);
-      document.getElementById('payDateInput').value = rRec.paidDate || new Date().toISOString().slice(0, 10);
-      document.getElementById('payNoteInput').value = rRec.note || '';
-
-      onPayStatusChange();
-      openModal('paymentModal');
+      const prop = appData.properties[activePropKey], rec = getOrCreateMonthRecord(activePropKey, activeMonth);
+      const b = getRoomMonthlyBill(prop.rooms[idx], rec.rooms[idx]);
+      document.getElementById('payModalTitle').textContent = `Pembayaran ${prop.rooms[idx].name}`;
+      document.getElementById('payModalSubtitle').textContent = `${prop.rooms[idx].tenant||'Kosong'} • ${formatRp(b.total)}`;
+      document.getElementById('payFullHint').textContent = formatRp(b.total);
+      document.getElementById('payStatusInput').value = rec.rooms[idx].status;
+      document.getElementById('payAmountInput').value = rec.rooms[idx].amount || 0;
+      document.getElementById('payDateInput').value = rec.rooms[idx].paidDate || new Date().toISOString().slice(0,10);
+      document.getElementById('payNoteInput').value = rec.rooms[idx].note || '';
+      onPayStatusChange(); openModal('paymentModal');
     }
-
     function onPayStatusChange() {
-      const st = document.getElementById('payStatusInput').value;
-      const showPayFields = (st === 'paid' || st === 'partial');
-      document.getElementById('payAmountGroup').classList.toggle('hidden', !showPayFields);
-      document.getElementById('payDateGroup').classList.toggle('hidden', !showPayFields);
+      const show = ['paid','partial'].includes(document.getElementById('payStatusInput').value);
+      document.getElementById('payAmountGroup').classList.toggle('hidden', !show);
+      document.getElementById('payDateGroup').classList.toggle('hidden', !show);
     }
-
     function fillFullPayAmount() {
-      const prop = appData.properties[activePropKey];
-      const rec = getOrCreateMonthRecord(activePropKey, activeMonth);
-      const bill = getRoomMonthlyBill(prop.rooms[editingRoomIndex], rec.rooms[editingRoomIndex]);
-      document.getElementById('payAmountInput').value = bill.total;
+      const prop = appData.properties[activePropKey], rec = getOrCreateMonthRecord(activePropKey, activeMonth);
+      document.getElementById('payAmountInput').value = getRoomMonthlyBill(prop.rooms[editingRoomIndex], rec.rooms[editingRoomIndex]).total;
     }
-
     function savePayment() {
-      const prop = appData.properties[activePropKey];
-      const rec = getOrCreateMonthRecord(activePropKey, activeMonth);
-      const rRec = rec.rooms[editingRoomIndex];
-      const st = document.getElementById('payStatusInput').value;
-
-      rRec.status = st;
-      rRec.amount = (st === 'paid' || st === 'partial') ? (Number(document.getElementById('payAmountInput').value) || 0) : 0;
-      rRec.paidDate = (st === 'paid' || st === 'partial') ? document.getElementById('payDateInput').value : '';
+      const rec = getOrCreateMonthRecord(activePropKey, activeMonth), rRec = rec.rooms[editingRoomIndex], st = document.getElementById('payStatusInput').value;
+      rRec.status = st; rRec.amount = ['paid','partial'].includes(st) ? (+document.getElementById('payAmountInput').value || 0) : 0;
+      rRec.paidDate = ['paid','partial'].includes(st) ? document.getElementById('payDateInput').value : '';
       rRec.note = document.getElementById('payNoteInput').value.trim();
-
-      saveState();
-      closeModal('paymentModal');
-      renderMonthly();
-      showToast('Status pembayaran berhasil diperbarui.');
+      saveState(); closeModal('paymentModal'); renderMonthly(); showToast('Pembayaran disimpan.');
     }
 
     function openAddRoomModal() {
       editingRoomIndex = null;
       const prop = appData.properties[activePropKey];
-      const nextNum = prop.rooms.length + 1;
       document.getElementById('roomModalTitle').textContent = 'Tambah Kamar Baru';
-      document.getElementById('roomNameInput').value = `Kamar ${String(nextNum).padStart(2, '0')}`;
+      document.getElementById('roomNameInput').value = `Kamar ${String(prop.rooms.length+1).padStart(2,'0')}`;
       document.getElementById('roomDueInput').value = '05';
-      document.getElementById('roomTenantInput').value = '';
-      document.getElementById('roomPhoneInput').value = '';
+      ['roomTenantInput','roomPhoneInput','roomStartDateInput','roomOriginInput','roomOccupationInput','roomAddressInput','roomKtpUrlInput'].forEach(id => document.getElementById(id).value = '');
       document.getElementById('roomRateInput').value = 500000;
+      document.getElementById('ktpSavedLinkWrap').classList.add('hidden');
+      document.getElementById('ktpScanStatus').textContent = '';
       document.getElementById('deleteRoomBtn').classList.add('hidden');
-      renderRoomFacilityCheckboxes([]);
-      openModal('roomModal');
+      renderRoomFacilityCheckboxes([]); openModal('roomModal');
     }
 
     function openEditRoomModal(idx) {
       editingRoomIndex = idx;
-      const prop = appData.properties[activePropKey];
-      const rec = getOrCreateMonthRecord(activePropKey, activeMonth);
-      const room = prop.rooms[idx];
-      const rRec = rec.rooms[idx];
-
-      document.getElementById('roomModalTitle').textContent = `Pengaturan ${room.name}`;
-      document.getElementById('roomNameInput').value = room.name;
-      document.getElementById('roomDueInput').value = room.dueDay || '01';
-      document.getElementById('roomTenantInput').value = room.tenant || '';
-      document.getElementById('roomPhoneInput').value = room.phone || '';
-      document.getElementById('roomRateInput').value = typeof rRec.rateSnapshot === 'number' ? rRec.rateSnapshot : room.defaultRate;
+      const prop = appData.properties[activePropKey], rec = getOrCreateMonthRecord(activePropKey, activeMonth), r = prop.rooms[idx];
+      document.getElementById('roomModalTitle').textContent = `Pengaturan ${r.name}`;
+      document.getElementById('roomNameInput').value = r.name;
+      document.getElementById('roomDueInput').value = r.dueDay || '01';
+      document.getElementById('roomTenantInput').value = r.tenant || '';
+      document.getElementById('roomPhoneInput').value = r.phone || '';
+      document.getElementById('roomStartDateInput').value = r.startDate || '';
+      document.getElementById('roomOriginInput').value = r.origin || '';
+      document.getElementById('roomOccupationInput').value = r.occupation || '';
+      document.getElementById('roomAddressInput').value = r.address || '';
+      document.getElementById('roomKtpUrlInput').value = r.ktpUrl || '';
+      document.getElementById('roomRateInput').value = rec.rooms[idx].rateSnapshot ?? r.defaultRate;
+      document.getElementById('ktpScanStatus').textContent = '';
+      if (r.ktpUrl) { document.getElementById('ktpSavedLink').href = r.ktpUrl; document.getElementById('ktpSavedLinkWrap').classList.remove('hidden'); }
+      else document.getElementById('ktpSavedLinkWrap').classList.add('hidden');
       document.getElementById('deleteRoomBtn').classList.remove('hidden');
-
-      const activeFacs = Array.isArray(rRec.facilities) ? rRec.facilities : (room.facilities || []);
-      renderRoomFacilityCheckboxes(activeFacs);
+      renderRoomFacilityCheckboxes(rec.rooms[idx].facilities || r.facilities || []);
       openModal('roomModal');
     }
 
-    function renderRoomFacilityCheckboxes(selectedIds) {
-      const container = document.getElementById('roomFacilitiesCheckboxes');
-      container.innerHTML = appData.facilitiesCatalog.map(fac => {
-        const checked = selectedIds.includes(fac.id) ? 'checked' : '';
-        return `
-          <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 cursor-pointer text-xs">
-            <span class="flex items-center gap-2 font-medium text-slate-800 dark:text-slate-100">
-              <input type="checkbox" value="${fac.id}" class="room-fac-cb accent-indigo-600" ${checked} />
-              <span>${fac.icon} ${fac.name}</span>
-            </span>
-            <span class="font-bold text-indigo-600 dark:text-indigo-400 tabular-nums">+${formatRp(fac.price)}</span>
-          </label>
-        `;
-      }).join('');
+    function renderRoomFacilityCheckboxes(sel) {
+      document.getElementById('roomFacilitiesCheckboxes').innerHTML = appData.facilitiesCatalog.map(f => `
+        <label class="flex items-center justify-between p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-xs cursor-pointer">
+          <span><input type="checkbox" value="${f.id}" class="room-fac-cb mr-1.5" ${sel.includes(f.id)?'checked':''} />${f.icon} ${f.name}</span>
+          <span class="font-bold text-indigo-600">+${formatRp(f.price)}</span>
+        </label>`).join('');
     }
 
     function saveRoomSettings() {
       const prop = appData.properties[activePropKey];
-      const name = document.getElementById('roomNameInput').value.trim() || 'Kamar Baru';
-      const dueDay = document.getElementById('roomDueInput').value.trim().padStart(2, '0');
-      const tenant = document.getElementById('roomTenantInput').value.trim();
-      const phone = document.getElementById('roomPhoneInput').value.trim();
-      const newRate = Number(document.getElementById('roomRateInput').value) || 0;
-      const selectedFacs = Array.from(document.querySelectorAll('.room-fac-cb:checked')).map(cb => cb.value);
-      const scope = document.querySelector('input[name="rateApplyScope"]:checked').value;
-
+      const payload = {
+        name: document.getElementById('roomNameInput').value.trim() || 'Kamar',
+        dueDay: document.getElementById('roomDueInput').value.trim().padStart(2,'0'),
+        tenant: document.getElementById('roomTenantInput').value.trim(),
+        phone: document.getElementById('roomPhoneInput').value.trim(),
+        startDate: document.getElementById('roomStartDateInput').value,
+        origin: document.getElementById('roomOriginInput').value.trim(),
+        occupation: document.getElementById('roomOccupationInput').value.trim(),
+        address: document.getElementById('roomAddressInput').value.trim(),
+        ktpUrl: document.getElementById('roomKtpUrlInput').value.trim(),
+        defaultRate: +document.getElementById('roomRateInput').value || 0,
+        facilities: Array.from(document.querySelectorAll('.room-fac-cb:checked')).map(c => c.value)
+      };
       if (editingRoomIndex === null) {
-        const newId = prop.rooms.reduce((m, r) => Math.max(m, r.id || 0), 0) + 1;
-        prop.rooms.push({ id: newId, name, dueDay, defaultRate: newRate, facilities: selectedFacs, tenant, phone });
-        const rec = getOrCreateMonthRecord(activePropKey, activeMonth);
-        const lastIdx = prop.rooms.length - 1;
-        rec.rooms[lastIdx] = {
-          status: tenant ? 'unpaid' : 'empty',
-          amount: 0,
-          paidDate: '',
-          note: '',
-          rateSnapshot: newRate,
-          facilities: [...selectedFacs]
-        };
+        prop.rooms.push({ id: Date.now(), ...payload, history: [] });
+        getOrCreateMonthRecord(activePropKey, activeMonth);
       } else {
-        const room = prop.rooms[editingRoomIndex];
-        room.name = name;
-        room.dueDay = dueDay;
-        room.tenant = tenant;
-        room.phone = phone;
-
-        const activeRec = getOrCreateMonthRecord(activePropKey, activeMonth);
-        activeRec.rooms[editingRoomIndex].rateSnapshot = newRate;
-        activeRec.rooms[editingRoomIndex].facilities = [...selectedFacs];
-        if (!tenant && activeRec.rooms[editingRoomIndex].status === 'unpaid') {
-          activeRec.rooms[editingRoomIndex].status = 'empty';
-        } else if (tenant && activeRec.rooms[editingRoomIndex].status === 'empty') {
-          activeRec.rooms[editingRoomIndex].status = 'unpaid';
-        }
-
-        if (scope === 'future') {
-          room.defaultRate = newRate;
-          room.facilities = [...selectedFacs];
-          Object.keys(prop.records).forEach(ym => {
-            if (ym >= activeMonth && prop.records[ym].rooms[editingRoomIndex]) {
-              prop.records[ym].rooms[editingRoomIndex].rateSnapshot = newRate;
-              prop.records[ym].rooms[editingRoomIndex].facilities = [...selectedFacs];
-            }
-          });
-        }
+        Object.assign(prop.rooms[editingRoomIndex], payload);
+        const rec = getOrCreateMonthRecord(activePropKey, activeMonth);
+        rec.rooms[editingRoomIndex].rateSnapshot = payload.defaultRate;
+        rec.rooms[editingRoomIndex].facilities = [...payload.facilities];
+        if (!payload.tenant && rec.rooms[editingRoomIndex].status === 'unpaid') rec.rooms[editingRoomIndex].status = 'empty';
+        if (payload.tenant && rec.rooms[editingRoomIndex].status === 'empty') rec.rooms[editingRoomIndex].status = 'unpaid';
       }
-
-      saveState();
-      closeModal('roomModal');
-      renderAll();
-      showToast('Pengaturan kamar disimpan.');
+      saveState(); closeModal('roomModal'); renderAll(); showToast('Profil & kamar disimpan.');
     }
 
     function deleteCurrentRoom() {
-      if (editingRoomIndex === null) return;
+      if (editingRoomIndex === null || !confirm('Hapus kamar ini?')) return;
       const prop = appData.properties[activePropKey];
-      const roomName = prop.rooms[editingRoomIndex].name;
-      if (!confirm(`Hapus ${roomName} beserta datanya?`)) return;
-
       prop.rooms.splice(editingRoomIndex, 1);
-      Object.keys(prop.records).forEach(ym => {
-        if (prop.records[ym].rooms) {
-          prop.records[ym].rooms.splice(editingRoomIndex, 1);
-        }
-      });
-
-      saveState();
-      closeModal('roomModal');
-      renderAll();
-      showToast(`${roomName} telah dihapus.`);
+      Object.keys(prop.records).forEach(ym => { if (prop.records[ym].rooms) prop.records[ym].rooms.splice(editingRoomIndex, 1); });
+      saveState(); closeModal('roomModal'); renderAll();
     }
 
-    // ==========================================
-    // 9. DYNAMIC FACILITIES CATALOG
-    // ==========================================
-    function openFacilityModal() {
-      renderFacilityCatalog();
-      openModal('facilityModal');
-    }
-
-    function renderFacilityCatalog() {
-      const container = document.getElementById('facilityCatalogList');
-      container.innerHTML = appData.facilitiesCatalog.map((fac, idx) => `
-        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="text-base">${fac.icon}</span>
-            <span class="font-bold text-slate-800 dark:text-slate-100 truncate">${fac.name}</span>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <input type="number" value="${fac.price}" onchange="updateFacilityPrice(${idx}, this.value)"
-              class="w-28 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-right font-bold text-indigo-600 dark:text-indigo-400 tabular-nums" />
-            <button onclick="deleteFacilityCatalogItem(${idx})" class="p-1.5 text-slate-400 hover:text-rose-500 cursor-pointer" title="Hapus Fasilitas">🗑️</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function updateFacilityPrice(idx, val) {
-      appData.facilitiesCatalog[idx].price = Number(val) || 0;
-      saveState();
-      renderMonthly();
-      showToast('Tarif fasilitas diperbarui.');
-    }
-
-    function addFacilityCatalogItem() {
-      const icon = document.getElementById('newFacIcon').value.trim() || '🔌';
-      const name = document.getElementById('newFacName').value.trim();
-      const price = Number(document.getElementById('newFacPrice').value) || 0;
-      if (!name) return showToast('Isi nama fasilitas terlebih dahulu.');
-
-      const id = 'fac_' + Date.now();
-      appData.facilitiesCatalog.push({ id, name, icon, price });
-      document.getElementById('newFacName').value = '';
-      document.getElementById('newFacPrice').value = '';
-      saveState();
-      renderFacilityCatalog();
-      showToast(`Fasilitas "${name}" ditambahkan!`);
-    }
-
-    function deleteFacilityCatalogItem(idx) {
-      const fac = appData.facilitiesCatalog[idx];
-      if (!confirm(`Hapus fasilitas "${fac.name}" dari katalog?`)) return;
-      appData.facilitiesCatalog.splice(idx, 1);
-      saveState();
-      renderFacilityCatalog();
-      renderMonthly();
-    }
-
-    // ==========================================
-    // 10. EXPENSES CRUD
-    // ==========================================
-    function openExpenseModal(expId = null) {
-      editingExpenseId = expId;
-      const rec = getOrCreateMonthRecord(activePropKey, activeMonth);
-      if (expId) {
-        const exp = rec.expenses.find(e => e.id === expId);
-        document.getElementById('expModalTitle').textContent = 'Edit Pengeluaran';
-        document.getElementById('expCategoryInput').value = exp.category;
-        document.getElementById('expAmountInput').value = exp.amount;
-        document.getElementById('expDateInput').value = exp.date;
-        document.getElementById('expNoteInput').value = exp.note || '';
-      } else {
-        document.getElementById('expModalTitle').textContent = 'Catat Pengeluaran Kos';
-        document.getElementById('expCategoryInput').value = 'Listrik (Token/PLN)';
-        document.getElementById('expAmountInput').value = '';
-        document.getElementById('expDateInput').value = new Date().toISOString().slice(0, 10);
-        document.getElementById('expNoteInput').value = '';
+    function openAddPropertyModal() { editingPropertyKey = null; document.getElementById('propModalTitle').textContent = '🏡 Tambah Lokasi Kos'; document.getElementById('propShortNameInput').value = ''; document.getElementById('propFullNameInput').value = ''; document.getElementById('newPropInitialRoomsGroup').classList.remove('hidden'); document.getElementById('deletePropBtn').classList.add('hidden'); openModal('propertyModal'); }
+    function openEditPropertyModal(k) { editingPropertyKey = k; const p = appData.properties[k]; document.getElementById('propModalTitle').textContent = `Edit ${p.shortName}`; document.getElementById('propShortNameInput').value = p.shortName; document.getElementById('propFullNameInput').value = p.name; document.getElementById('propSubtitleInput').value = p.subtitle; document.getElementById('newPropInitialRoomsGroup').classList.add('hidden'); document.getElementById('deletePropBtn').classList.toggle('hidden', Object.keys(appData.properties).length<=1); openModal('propertyModal'); }
+    function savePropertyModal() {
+      const sn = document.getElementById('propShortNameInput').value.trim(); if (!sn) return showToast('Nama kos wajib diisi.');
+      if (editingPropertyKey) { Object.assign(appData.properties[editingPropertyKey], { shortName: sn, name: document.getElementById('propFullNameInput').value.trim()||sn, subtitle: document.getElementById('propSubtitleInput').value.trim() }); }
+      else {
+        const cnt = +document.getElementById('propRoomCountInput').value || 5, rate = +document.getElementById('propDefaultRateInput').value || 500000, k = 'kos_' + Date.now();
+        appData.properties[k] = { shortName: sn, name: document.getElementById('propFullNameInput').value.trim()||sn, subtitle: document.getElementById('propSubtitleInput').value.trim(), rooms: Array.from({length:cnt},(_,i)=>({id:i+1,name:`Kamar ${String(i+1).padStart(2,'0')}`,dueDay:'01',defaultRate:rate,facilities:[],tenant:'',phone:'',origin:'',address:'',occupation:'',startDate:'',ktpUrl:'',history:[]})), records:{}, alumni:[] };
+        activePropKey = k;
       }
-      openModal('expenseModal');
+      saveState(); closeModal('propertyModal'); renderAll();
     }
+    function deleteCurrentProperty() { if (!editingPropertyKey || !confirm('Hapus kos ini?')) return; delete appData.properties[editingPropertyKey]; activePropKey = Object.keys(appData.properties)[0]; saveState(); closeModal('propertyModal'); renderAll(); }
 
-    function saveExpense() {
-      const rec = getOrCreateMonthRecord(activePropKey, activeMonth);
-      const category = document.getElementById('expCategoryInput').value;
-      const amount = Number(document.getElementById('expAmountInput').value) || 0;
-      const date = document.getElementById('expDateInput').value;
-      const note = document.getElementById('expNoteInput').value.trim();
+    function openFacilityModal() { renderFacilityCatalog(); openModal('facilityModal'); }
+    function renderFacilityCatalog() { document.getElementById('facilityCatalogList').innerHTML = appData.facilitiesCatalog.map((f,i)=>`<div class="flex justify-between items-center p-2 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs"><span>${f.icon} <strong>${f.name}</strong></span><div class="flex gap-2 items-center"><input type="number" value="${f.price}" onchange="appData.facilitiesCatalog[${i}].price=+this.value||0;saveState();renderMonthly()" class="w-24 px-2 py-1 rounded border text-right" /><button onclick="appData.facilitiesCatalog.splice(${i},1);saveState();renderFacilityCatalog();renderMonthly()">🗑️</button></div></div>`).join(''); }
+    function addFacilityCatalogItem() { const n = document.getElementById('newFacName').value.trim(); if (!n) return; appData.facilitiesCatalog.push({ id: 'fac_'+Date.now(), icon: document.getElementById('newFacIcon').value||'🔌', name: n, price: +document.getElementById('newFacPrice').value||0 }); saveState(); renderFacilityCatalog(); }
 
-      if (amount <= 0) return showToast('Masukkan nominal pengeluaran yang valid.');
+    function openExpenseModal() { document.getElementById('expDateInput').value = new Date().toISOString().slice(0,10); openModal('expenseModal'); }
+    function saveExpense() { const amt = +document.getElementById('expAmountInput').value||0; if (amt<=0) return; getOrCreateMonthRecord(activePropKey, activeMonth).expenses.push({ id:'exp-'+Date.now(), category: document.getElementById('expCategoryInput').value, amount: amt, date: document.getElementById('expDateInput').value, note: document.getElementById('expNoteInput').value.trim() }); saveState(); closeModal('expenseModal'); renderMonthly(); }
+    function deleteExpense(id) { const rec = getOrCreateMonthRecord(activePropKey, activeMonth); rec.expenses = rec.expenses.filter(e=>e.id!==id); saveState(); renderMonthly(); }
 
-      if (editingExpenseId) {
-        const exp = rec.expenses.find(e => e.id === editingExpenseId);
-        if (exp) Object.assign(exp, { category, amount, date, note });
-      } else {
-        rec.expenses.push({ id: 'exp-' + Date.now(), category, amount, date, note });
-      }
-
-      saveState();
-      closeModal('expenseModal');
-      renderMonthly();
-      showToast('Pengeluaran berhasil disimpan.');
-    }
-
-    function deleteExpense(expId) {
-      const rec = getOrCreateMonthRecord(activePropKey, activeMonth);
-      rec.expenses = rec.expenses.filter(e => e.id !== expId);
-      saveState();
-      renderMonthly();
-      showToast('Catatan pengeluaran dihapus.');
-    }
-
-    // ==========================================
-    // 11. WHATSAPP REMINDERS & RECAP
-    // ==========================================
     function sendWhatsAppReminder(idx) {
-      const prop = appData.properties[activePropKey];
-      const rec = getOrCreateMonthRecord(activePropKey, activeMonth);
-      const room = prop.rooms[idx];
-      const rRec = rec.rooms[idx];
-      const bill = getRoomMonthlyBill(room, rRec);
-
-      if (!room.phone) return showToast('Nomor WhatsApp penghuni belum diisi.');
-
-      let phone = room.phone.replace(/\D+/g, '');
-      if (phone.startsWith('0')) phone = '62' + phone.slice(1);
-
-      const paidAmt = rRec.status === 'paid' ? bill.total : (Number(rRec.amount) || 0);
-      const remaining = Math.max(0, bill.total - paidAmt);
-      const facText = bill.activeFacObjects.length
-        ? `\n• Tambahan Fasilitas: ${bill.activeFacObjects.map(f => `${f.name} (${formatRp(f.price)})`).join(', ')}`
-        : '';
-
-      const msg = `Halo ${room.tenant || 'Penghuni ' + room.name}, izin mengingatkan tagihan *${prop.name}* bulan *${formatMonthLabel(activeMonth)}*:\n\n` +
-        `• Kamar: ${room.name} (Jatuh tempo tgl ${room.dueDay})\n` +
-        `• Sewa Dasar: ${formatRp(bill.baseRate)}${facText}\n` +
-        `• Total Tagihan: *${formatRp(bill.total)}*\n` +
-        (paidAmt > 0 ? `• Sudah Dibayar: ${formatRp(paidAmt)}\n• Sisa Kekurangan: *${formatRp(remaining)}*\n` : '') +
-        `\nPembayaran dapat ditransfer ke:\n*Bank Mandiri: 1350017495464*\na.n. *Ahmad Soim*\n\nTerima kasih! 🙏`;
-
-      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+      const prop = appData.properties[activePropKey], rec = getOrCreateMonthRecord(activePropKey, activeMonth), r = prop.rooms[idx], rr = rec.rooms[idx], b = getRoomMonthlyBill(r, rr);
+      if (!r.phone) return showToast('Nomor WA belum diisi.');
+      let ph = r.phone.replace(/\D+/g,''); if (ph.startsWith('0')) ph = '62'+ph.slice(1);
+      const msg = `Halo ${r.tenant||'Penghuni '+r.name}, izin mengingatkan tagihan *${prop.name}* bulan *${formatMonthLabel(activeMonth)}*:\n\n• Kamar: ${r.name} (Jatuh tempo tgl ${r.dueDay})\n• Total Tagihan: *${formatRp(b.total)}*\n\nPembayaran dapat ditransfer ke:\n*Bank Mandiri: 1350017495464*\na.n. *Ahmad Soim*\n\nTerima kasih! 🙏`;
+      window.open(`https://wa.me/${ph}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
     function copyMonthlyWARecap() {
-      const prop = appData.properties[activePropKey];
-      const rec = getOrCreateMonthRecord(activePropKey, activeMonth);
-      let collected = 0;
-      const lines = prop.rooms.map((room, idx) => {
-        const rRec = rec.rooms[idx];
-        const bill = getRoomMonthlyBill(room, rRec);
-        if (rRec.status === 'empty') return `• ${room.name}: Kosong`;
-        const paid = rRec.status === 'paid' ? (Number(rRec.amount) || bill.total) : (Number(rRec.amount) || 0);
-        collected += paid;
-        const stLabel = rRec.status === 'paid' ? '✅ Lunas' : (rRec.status === 'partial' ? `⏳ Sebagian (${formatRp(paid)}/${formatRp(bill.total)})` : '❌ Belum');
-        return `• ${room.name} (${room.tenant || '-'}): ${stLabel}`;
-      });
-      const expTotal = rec.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
-      const text = `*REKAP ${prop.name.toUpperCase()} — ${formatMonthLabel(activeMonth).toUpperCase()}*\n\n` +
-        lines.join('\n') +
-        `\n\n💰 Pemasukan: *${formatRp(collected)}*\n🧾 Pengeluaran: *${formatRp(expTotal)}*\n📈 Laba Bersih: *${formatRp(collected - expTotal)}*`;
-
-      navigator.clipboard.writeText(text);
-      showToast('Rekap WA bulanan berhasil disalin!');
+      const prop = appData.properties[activePropKey], rec = getOrCreateMonthRecord(activePropKey, activeMonth);
+      let col = 0;
+      const lines = prop.rooms.map((r,i)=>{ const rr = rec.rooms[i]; if (rr.status==='empty') return `• ${r.name}: Kosong`; const pd = rr.status==='paid'?(+rr.amount||getRoomMonthlyBill(r,rr).total):(+rr.amount||0); col+=pd; return `• ${r.name} (${r.tenant}): ${rr.status==='paid'?'✅ Lunas':rr.status==='partial'?'⏳ Sebagian':'❌ Belum'}`; });
+      navigator.clipboard.writeText(`*REKAP ${prop.name.toUpperCase()} — ${formatMonthLabel(activeMonth).toUpperCase()}*\n\n${lines.join('\n')}\n\n💰 Masuk: *${formatRp(col)}*`);
+      showToast('Rekap WA disalin!');
     }
 
-    // ==========================================
-    // 12. ANNUAL & MULTI-YEAR REPORTS
-    // ==========================================
     function renderAnnual() {
       const prop = appData.properties[activePropKey];
-      const years = new Set(['2022', '2023', '2024', '2025', '2026', activeMonth.slice(0, 4)]);
-      Object.keys(prop.records).forEach(ym => years.add(ym.slice(0, 4)));
-
-      const sel = document.getElementById('annualYearSelect');
-      const currentVal = sel.value || activeMonth.slice(0, 4);
-      sel.innerHTML = Array.from(years).sort().reverse().map(y => `<option value="${y}" ${y === currentVal ? 'selected' : ''}>Tahun ${y}</option>`).join('');
-      const chosenYear = sel.value;
-
-      document.getElementById('annualTitle').textContent = `Rekap Tahunan ${prop.name} (${chosenYear})`;
-      let yearIn = 0, yearOut = 0;
-
-      const rows = Array.from({ length: 12 }, (_, i) => {
-        const ym = `${chosenYear}-${String(i + 1).padStart(2, '0')}`;
-        const rec = prop.records[ym];
-        if (!rec) {
-          return `<tr class="text-slate-400"><td class="py-2.5 px-3">${formatMonthLabel(ym)}</td><td class="py-2.5 px-3">-</td><td class="py-2.5 px-3 text-right">Rp 0</td><td class="py-2.5 px-3 text-right">Rp 0</td><td class="py-2.5 px-3 text-right">Rp 0</td></tr>`;
-        }
-        let mIn = 0, paidRooms = 0, occRooms = 0;
-        prop.rooms.forEach((room, idx) => {
-          const rRec = rec.rooms[idx];
-          if (!rRec || rRec.status === 'empty') return;
-          occRooms++;
-          const bill = getRoomMonthlyBill(room, rRec);
-          if (rRec.status === 'paid') {
-            paidRooms++;
-            mIn += Number(rRec.amount) > 0 ? Number(rRec.amount) : bill.total;
-          } else if (rRec.status === 'partial') {
-            mIn += Number(rRec.amount) || 0;
-          }
-        });
-        const mOut = rec.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
-        const mNet = mIn - mOut;
-        yearIn += mIn;
-        yearOut += mOut;
-        return `
-          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-            <td class="py-2.5 px-3 font-semibold">${formatMonthLabel(ym)}</td>
-            <td class="py-2.5 px-3">${paidRooms}/${occRooms} kamar</td>
-            <td class="py-2.5 px-3 text-right text-emerald-600 dark:text-emerald-400 font-semibold">${formatRp(mIn)}</td>
-            <td class="py-2.5 px-3 text-right text-rose-600 dark:text-rose-400">${formatRp(mOut)}</td>
-            <td class="py-2.5 px-3 text-right font-bold">${formatRp(mNet)}</td>
-          </tr>
-        `;
-      }).join('');
-
-      document.getElementById('annualTableBody').innerHTML = rows + `
-        <tr class="bg-slate-100 dark:bg-slate-800 font-extrabold">
-          <td class="py-3 px-3" colspan="2">TOTAL TAHUN ${chosenYear}</td>
-          <td class="py-3 px-3 text-right text-emerald-600 dark:text-emerald-400">${formatRp(yearIn)}</td>
-          <td class="py-3 px-3 text-right text-rose-600 dark:text-rose-400">${formatRp(yearOut)}</td>
-          <td class="py-3 px-3 text-right">${formatRp(yearIn - yearOut)}</td>
-        </tr>
-      `;
+      const yrs = new Set(['2022','2023','2024','2025','2026', activeMonth.slice(0,4)]);
+      Object.keys(prop.records).forEach(ym=>yrs.add(ym.slice(0,4)));
+      const sel = document.getElementById('annualYearSelect'), cv = sel.value || activeMonth.slice(0,4);
+      sel.innerHTML = Array.from(yrs).sort().reverse().map(y=>`<option value="${y}" ${y===cv?'selected':''}>${y}</option>`).join('');
+      const cy = sel.value;
+      document.getElementById('annualTitle').textContent = `Rekap Tahunan ${prop.name} (${cy})`;
+      let yi=0, yo=0;
+      document.getElementById('annualTableBody').innerHTML = Array.from({length:12},(_,i)=>{
+        const ym=`${cy}-${String(i+1).padStart(2,'0')}`, rec=prop.records[ym];
+        if (!rec) return `<tr class="text-slate-400"><td class="py-2 px-3">${formatMonthLabel(ym)}</td><td class="py-2 px-3">-</td><td class="py-2 px-3 text-right">Rp 0</td><td class="py-2 px-3 text-right">Rp 0</td><td class="py-2 px-3 text-right">Rp 0</td></tr>`;
+        let mi=0, pr=0, oc=0;
+        prop.rooms.forEach((r,idx)=>{ const rr=rec.rooms[idx]; if(!rr||rr.status==='empty') return; oc++; if(rr.status==='paid'){pr++; mi+=+rr.amount||getRoomMonthlyBill(r,rr).total;} else if(rr.status==='partial'){mi+=+rr.amount||0;} });
+        const mo=rec.expenses.reduce((s,e)=>s+(+e.amount||0),0); yi+=mi; yo+=mo;
+        return `<tr><td class="py-2 px-3 font-semibold">${formatMonthLabel(ym)}</td><td class="py-2 px-3">${pr}/${oc}</td><td class="py-2 px-3 text-right text-emerald-600 font-semibold">${formatRp(mi)}</td><td class="py-2 px-3 text-right text-rose-600">${formatRp(mo)}</td><td class="py-2 px-3 text-right font-bold">${formatRp(mi-mo)}</td></tr>`;
+      }).join('') + `<tr class="bg-slate-100 dark:bg-slate-800 font-extrabold"><td colspan="2" class="py-2.5 px-3">TOTAL ${cy}</td><td class="py-2.5 px-3 text-right text-emerald-600">${formatRp(yi)}</td><td class="py-2.5 px-3 text-right text-rose-600">${formatRp(yo)}</td><td class="py-2.5 px-3 text-right">${formatRp(yi-yo)}</td></tr>`;
     }
 
     function renderMultiYear() {
-      const prop = appData.properties[activePropKey];
-      document.getElementById('multiYearTitle').textContent = `Ringkasan Multi-Tahun — ${prop.name}`;
-      const byYear = {};
-
-      Object.keys(prop.records).sort().forEach(ym => {
-        const y = ym.slice(0, 4);
-        if (!byYear[y]) byYear[y] = { months: 0, income: 0, expense: 0 };
-        byYear[y].months++;
-        const rec = prop.records[ym];
-        prop.rooms.forEach((room, idx) => {
-          const rRec = rec.rooms[idx];
-          if (!rRec || rRec.status === 'empty') return;
-          const bill = getRoomMonthlyBill(room, rRec);
-          if (rRec.status === 'paid') byYear[y].income += (Number(rRec.amount) > 0 ? Number(rRec.amount) : bill.total);
-          if (rRec.status === 'partial') byYear[y].income += (Number(rRec.amount) || 0);
-        });
-        byYear[y].expense += rec.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const prop = appData.properties[activePropKey], by={};
+      Object.keys(prop.records).forEach(ym=>{
+        const y=ym.slice(0,4); if(!by[y]) by[y]={m:0,i:0,o:0}; by[y].m++;
+        const rec=prop.records[ym];
+        prop.rooms.forEach((r,idx)=>{ const rr=rec.rooms[idx]; if(!rr||rr.status==='empty') return; if(rr.status==='paid') by[y].i+=+rr.amount||getRoomMonthlyBill(r,rr).total; if(rr.status==='partial') by[y].i+=+rr.amount||0; });
+        by[y].o+=rec.expenses.reduce((s,e)=>s+(+e.amount||0),0);
       });
-
-      let grandIn = 0, grandOut = 0;
-      const rows = Object.keys(byYear).sort().map(y => {
-        const d = byYear[y];
-        grandIn += d.income;
-        grandOut += d.expense;
-        return `
-          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-            <td class="py-2.5 px-3 font-bold">${y}</td>
-            <td class="py-2.5 px-3">${d.months} bulan</td>
-            <td class="py-2.5 px-3 text-right text-emerald-600 dark:text-emerald-400 font-semibold">${formatRp(d.income)}</td>
-            <td class="py-2.5 px-3 text-right text-rose-600 dark:text-rose-400">${formatRp(d.expense)}</td>
-            <td class="py-2.5 px-3 text-right font-bold">${formatRp(d.income - d.expense)}</td>
-          </tr>
-        `;
-      }).join('');
-
-      document.getElementById('multiYearTableBody').innerHTML = rows + `
-        <tr class="bg-slate-100 dark:bg-slate-800 font-extrabold">
-          <td class="py-3 px-3" colspan="2">AKUMULASI KESELURUHAN</td>
-          <td class="py-3 px-3 text-right text-emerald-600 dark:text-emerald-400">${formatRp(grandIn)}</td>
-          <td class="py-3 px-3 text-right text-rose-600 dark:text-rose-400">${formatRp(grandOut)}</td>
-          <td class="py-3 px-3 text-right">${formatRp(grandIn - grandOut)}</td>
-        </tr>
-      `;
+      document.getElementById('multiYearTableBody').innerHTML = Object.keys(by).sort().map(y=>`<tr><td class="py-2 px-3 font-bold">${y}</td><td class="py-2 px-3">${by[y].m} bln</td><td class="py-2 px-3 text-right text-emerald-600">${formatRp(by[y].i)}</td><td class="py-2 px-3 text-right text-rose-600">${formatRp(by[y].o)}</td><td class="py-2 px-3 text-right font-bold">${formatRp(by[y].i-by[y].o)}</td></tr>`).join('');
     }
 
-    // ==========================================
-    // 13. JSON BACKUP, RESTORE & CSV EXPORT
-    // ==========================================
-    function downloadJSONBackup() {
-      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `Backup_Rekap_Kos_OemFAM_${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      showToast('File backup JSON berhasil diunduh.');
-    }
+    function downloadJSONBackup() { const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(appData,null,2)],{type:'application/json'})); a.download=`Backup_OemFAM_Room.json`; a.click(); }
+    function restoreJSONBackup(e) { const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=ev=>{ appData=normalizeData(JSON.parse(ev.target.result)); saveState(true); renderAll(); closeModal('syncModal'); showToast('Backup dipulihkan!'); }; r.readAsText(f); }
+    function exportCSV() { const p=appData.properties[activePropKey], rec=getOrCreateMonthRecord(activePropKey,activeMonth); const rows=[['Kamar','Penghuni','WA','Asal','Alamat','Mulai','Status','Tagihan']]; p.rooms.forEach((r,i)=>rows.push([r.name,r.tenant,r.phone,r.origin,r.address,r.startDate,rec.rooms[i].status,getRoomMonthlyBill(r,rec.rooms[i]).total])); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([rows.map(x=>x.map(v=>`"${String(v||'').replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv'})); a.download=`Rekap_${activeMonth}.csv`; a.click(); }
+    function resetToDefaultSeed() { if(!confirm('Reset ke data awal?')) return; appData=buildSeedData(); saveState(true); renderAll(); closeModal('syncModal'); }
 
-    function restoreJSONBackup(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        try {
-          const parsed = normalizeData(JSON.parse(e.target.result));
-          appData = parsed;
-          activePropKey = Object.keys(appData.properties)[0];
-          saveState(true);
-          renderAll();
-          closeModal('syncModal');
-          showToast('Data backup JSON berhasil dipulihkan & dikirim ke GSheet!');
-        } catch (err) {
-          showToast('File JSON tidak valid.');
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function exportCSV() {
-      const prop = appData.properties[activePropKey];
-      const rec = getOrCreateMonthRecord(activePropKey, activeMonth);
-      const rows = [['Kos', 'Bulan', 'Kamar', 'Penghuni', 'No HP', 'Jatuh Tempo', 'Status', 'Total Tagihan', 'Terbayar', 'Tgl Bayar', 'Catatan']];
-      prop.rooms.forEach((room, idx) => {
-        const rRec = rec.rooms[idx];
-        const bill = getRoomMonthlyBill(room, rRec);
-        const paid = rRec.status === 'paid' ? (Number(rRec.amount) || bill.total) : (Number(rRec.amount) || 0);
-        rows.push([prop.name, activeMonth, room.name, room.tenant, room.phone, room.dueDay, rRec.status, bill.total, paid, rRec.paidDate, rRec.note]);
-      });
-      const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `Rekap_${prop.shortName.replace(/\s+/g, '_')}_${activeMonth}.csv`;
-      a.click();
-      showToast('File CSV berhasil diunduh.');
-    }
-
-    function resetToDefaultSeed() {
-      if (!confirm('Reset semua data ke data awal Desember 2026?')) return;
-      appData = buildSeedData();
-      activePropKey = 'wahab';
-      saveState(true);
-      renderAll();
-      closeModal('syncModal');
-      showToast('Data dikembalikan ke data awal & dikirim ke GSheet.');
-    }
-
-    // ==========================================
-    // 14. INITIAL BOOT & AUTO-SYNC
-    // ==========================================
     renderAll();
     pullFromGSheet(true);
   </script>
